@@ -1,4 +1,0 @@
-Sinapsi v2 · BitsxLaMarató 2026
-- Sinapsi-v2.html: demo autònoma (sense internet). Restablir: afegiu #reset a l'adreça.
-- Guio-Sinapsi-v2.html: presentació amb guió oral (tecla g per mostrar/amagar-lo).
-- Sinapsi-v2/: codi font, dades, proves (sh test.sh) i documentació (README.md i docs/).
