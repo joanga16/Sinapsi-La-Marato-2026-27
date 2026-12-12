@@ -1,0 +1,4 @@
+visit_id,nom,dia_min,dia_max,ancora
+SCR,Cribratge,-42,-1,D0
+D0V,Inici del tractament,-1,1,D0
+M3,Seguiment mes 3,77,91,D0

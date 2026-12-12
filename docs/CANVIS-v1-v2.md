@@ -1,6 +1,6 @@
 # Canvis respecte de la v1 (ChatGPT) i justificació
 
-La v1 es conserva sense cap canvi a `../v1-ChatGPT-original/` (`Nexe.html` funciona com a còpia de seguretat). La v2 és un projecte diferent: `Nexe-v2/` i `Nexe-v2.html`.
+La v1 es conserva sense cap canvi a `../v1-ChatGPT-original/` (`Nexe.html` funciona com a còpia de seguretat; la v1 encara porta el nom antic del projecte, Nexe). La v2 és un projecte diferent: `Sinapsi-v2/` i `Sinapsi-v2.html`.
 
 ## Diagnòstic de la v1 (de més a menys greu)
 
@@ -42,5 +42,7 @@ La v1 es conserva sense cap canvi a `../v1-ChatGPT-original/` (`Nexe.html` funci
 * **Funciona:** planificació de la base i E01–E06 amb dues estratègies, validació doble, incidència configurable sobre l'agenda validada, alternatives amb impacte, validació humana amb versions, portal, circuit de sol·licitud complet, historial, CSV i restabliment.
 * **Simulat:** rols (sense autenticació), avisos al participant (no s'envia res), persistència (només al navegador) i el «dia d'avui» (és l'hora de l'avís de la incidència).
 * **No verificat:** l'òptim global (només acotat), Safari i Firefox, lectors de pantalla reals, el `.xlsm`, i un segon protocol real.
-* **No implementat (P2):** segon assaig (E11), vista mensual, arrossegar cites, captura clínica (E12), calendaris desactualitzats (E08) i permisos per rol (E07 és la mateixa incidència de recurs, però sense control de permisos).
+* **Afegit a la revisió final:** franja extraordinària autoritzada quan no hi ha alternativa local (E03 passa de 35 cites mogudes a 5), pàgina Visita amb plantilles per servei i continuïtat d'AE (primer pas d'E12) i preguntes freqüents al portal.
+* **Afegit després (segona ronda):** rols amb permisos (coordinació, responsable de secció i professional) amb E07 complet, estat de publicació dels calendaris amb recordatori i escalat (E08), agenda per professional, i un segon estudi fictici (E11) que comparteix recursos amb el mateix motor.
+* **No implementat:** vista mensual, arrossegar cites, captura clínica completa (E12 només com a plantilla), validar l'agenda del segon estudi, autenticació real (els rols són de demostració) i permisos per rol (E07 és la mateixa incidència de recurs, però sense control de permisos).
 * **Cal assajar abans de l'escenari:** el guió del pitch cronometrat (3:00), els clics exactes del punt 3 de `PITCH-I-DEFENSA.md`, les respostes «si el jurat canvia les condicions», el `#reset` en l'ordinador de la presentació i el pla B amb captures.
