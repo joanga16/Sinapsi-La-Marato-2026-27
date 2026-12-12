@@ -47,6 +47,7 @@ def main():
     ap.add_argument('--escenari', default=None)
     ap.add_argument('--bloqueig', action='append', default=[])
     ap.add_argument('--cancel', action='append', default=[])
+    ap.add_argument('--franja', action='append', default=[], help='franja extraordinària autoritzada RECURS,AAAA-MM-DD,HH:MM,HH:MM')
     ap.add_argument('--avis', default=None)
     ap.add_argument('--absencia', action='append', default=[], help='PARTICIPANT,AAAA-MM-DD,HH:MM,HH:MM')
     ap.add_argument('--previa', default=None, help='agenda validada abans de la incidència (cites que poden constar com a fetes)')
@@ -104,6 +105,10 @@ def main():
     for r in rd(D + 'calendaris_2027.csv'):
         if r['status'] == 'FREE' or (r['status'] == 'RESERVED' and r['reference'] in cancel):
             free[(r['resource_id'], dnum(r['data']))].append((mins(r['inici']), mins(r['fi'])))
+
+    for x in a.franja:
+        r, dd, s, f = x.split(',')
+        free[(r, dnum(dd))].append((mins(s), mins(f)))
 
     def bloquejat(res, d, s, f):
         for (t, d1, d2, bs, bf) in blocs:
@@ -165,7 +170,8 @@ def main():
             for x in c['res']:
                 if not any(l <= c['s'] and c['f'] + 10 <= h for (l, h) in free[(x, c['d'])]):
                     err('R07', nom + f' {x} no cap en una franja FREE amb el marge de 10 min')
-                if bloquejat(x, c['d'], c['s'], c['f'] + 10):
+                extra = any(r.split(',')[0] == x and dnum(r.split(',')[1]) == c['d'] and mins(r.split(',')[2]) <= c['s'] and c['f'] + 10 <= mins(r.split(',')[3]) for r in a.franja)
+                if bloquejat(x, c['d'], c['s'], c['f'] + 10) and not extra:
                     err('R07', nom + f' {x} se solapa amb un bloqueig (marge inclòs)')
         # R09: disponibilitat de la persona (i acompanyant).
         h = disp[c['p']].get(wd(c['d']))

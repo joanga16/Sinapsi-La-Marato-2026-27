@@ -27,3 +27,4 @@ code{background:#eef3f6;padding:1px 5px;border-radius:5px}
 @media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.patient{font-size:18px}.nextvisit h2{font-size:22px}}
 @media print{.attention,.nextvisit{border:1px solid #999;color:black;background:white}.nextvisit .eyebrow{color:black}}
 dialog td{white-space:normal;min-width:90px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}

@@ -38,8 +38,9 @@
 | «I si l'avaria comença a les 08:55?» | Al formulari, *Des de* = 08:55 → Calcular | El marge de les 08:00–08:50 ja no hi cap. P001 passa a les 13:00 i P003 al dijous. Opció A: 2 cites mogudes |
 | «I si falla la RM tot el dijous 4/2?» | RM01, 2027-02-04, 08:00–14:00, avís 03/02 12:00 | 1 cita afectada (P002). L'alternativa reorganitza la seva selecció (8 cites, només P002) |
 | «I si un neuròleg no ve el 15/2?» | Equip NEU01, 2027-02-15, 08:00–15:00, avís 14/02 10:00 | 4 cites afectades de P001 i P002. Alternativa amb 5 canvis, cap altre participant afectat |
-| «I si el PET falla el dimecres 3/2?» | PET01, 2027-02-03, 08:00–14:00, avís 01/02 08:00 | **No hi ha alternativa local** (no trobada, no demostrada) → *Calcular replanificació global*: vàlida, però mou 35 cites de 6 participants. Coordinació decideix |
+| «I si el PET falla el dimecres 3/2?» | PET01, 2027-02-03, 08:00–14:00, avís 01/02 08:00 | **No hi ha alternativa local** (no trobada, no demostrada) → *Calcular replanificació global*: vàlida, però mou 35 cites de 6 participants. **Millor:** al formulari «Habilitar una franja extraordinària», PET01+PET_SALA, 2027-02-04, 08:00–10:10 → apareix una alternativa local que mou **5** cites. Coordinació decideix si autoritza la franja |
 | «I si la Maria no pot venir dimarts?» | Tipus *Participant no pot venir*, P001, 2027-02-02, 08:00–15:00 | 1 cita: la RM passa al dijous 4/2 a les 09:45 |
+| «Què veu el professional el dia de la visita?» | Coordinació → **Visita** → P001 · B | Agenda de la visita, continuïtat (AE pendent de revisió, medicació, NPS) i plantilla del servei. És una plantilla, no una història clínica |
 | «I si un participant demana canviar una cita?» | Portal → P002 → *Demanar un canvi* → Coordinació → panell → *Atendre* → *Veure alternatives* o *Rebutjar* | La cita es manté fins que es resol. L'estat és visible al portal |
 
 ## 4. Deu preguntes difícils

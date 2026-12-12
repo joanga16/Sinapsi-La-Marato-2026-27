@@ -61,7 +61,7 @@ py -I verificacio\proves_negatives.py data sortida
 | `motor.js` | Temps, context d'escenari (genèric), franges lliures, `slot()`, cerca per visita i planificació global amb reintents. |
 | `validate.js` | `audit()`: comprova R01–R12 sobre una agenda sencera. També l'exportació a CSV. |
 | `repair.js` | Incidències configurables, cites afectades, reprogramació local en tres nivells i diagnòstic d'inviabilitat. |
-| `app.js`, `style.css`, `index.html` | La interfície. |
+| `app.js`, `style.css`, `index.html` | La interfície: agenda, participants, incidències (amb franja extraordinària), protocol, historial, portal (amb preguntes freqüents) i Visita. |
 | `pack.py` | Fusiona el codi font en `../Sinapsi-v2.html`, l'HTML autònom. |
 | `tests.js`, `repair-tests.js`, `ui-flow*.js` | Proves amb Node. |
 | `verificacio/` | Validador independent en Python i proves negatives i de frontera. |

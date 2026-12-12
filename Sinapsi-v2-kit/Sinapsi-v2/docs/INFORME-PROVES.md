@@ -7,7 +7,7 @@ Entorn: Ubuntu (contenidor), Node 22.23, Python 3.13 i Google Chrome amb Playwri
 | Fitxer | Estat |
 |---|---|
 | Kit de ChatGPT (`.tar.xz`, no `.zip`) | Descomprimit sense errors: `Nexe/`, `Nexe.html`, `Guio-Nexe.html` |
-| 12 CSV de dades + `LLEGEIX-ME.txt` | Idèntics byte a byte (SHA-1) als oficials pujats a la carpeta del repte |
+| 12 CSV de dades + `LLEGEIX-ME.txt` | Contingut idèntic als oficials pujats a la carpeta del repte (comparat línia a línia; només canvien els salts de línia CRLF → LF) |
 | Protocol NEURO-RUTA 02 v2.1 (PDF de 8 pàgines) i enunciat (PDF) | Llegits |
 | Dues presentacions `.pptx` i dues imatges `.png` | Rebudes. No s'han fet servir per a la lògica |
 | `NEURO_RUTA_02_calendaris_i_dades_2027.xlsm` | No s'ha obert. Els CSV són la font que fan servir el motor i el validador |
@@ -80,6 +80,8 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | Cap alternativa mou una cita començada abans de l'avís (3 incidències) | 0 cites començades mogudes | 0 | OK |
 | E03 sobre l'agenda validada (PET01 tot el dimecres 3/2) | Sense alternativa local i amb una global vàlida | 0 locals; la global és vàlida i mou 35 cites | OK |
 | Agenda reparada validada en Python (`--bloqueig --avis --cancel --previa`) | VÀLIDA | VÀLIDA | OK |
+| PET01 bloquejat dc. 3/2 + franja extraordinària autoritzada PET01+PET_SALA dj. 4/2 08:00–10:10 | Alternativa local | Opció local que mou **5** cites (la global en movia 35) | OK |
+| Agenda amb franja extraordinària validada en Python (`--franja PET01,2027-02-04,08:00,10:10`) | VÀLIDA | VÀLIDA | OK |
 
 ## 6. Fluxos d'interfície (DOM simulat i Chrome real)
 
@@ -95,6 +97,9 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | Proposta obsoleta (canvia la versió validada) → s'obliga a recalcular | OK |
 | Comparació d'estratègies amb comprovació de cobertura | OK |
 | Restablir la demo | OK |
+| Sense alternativa local → formulari «Habilitar una franja extraordinària autoritzada» → recalcula i apareixen opcions locals | OK (Chrome real, 0 errors) |
+| Pàgina **Visita** (via 03/E12): agenda de la visita, continuïtat (AE oberts i tancats, medicació, NPS), plantilla per servei i esborrany que queda a l'historial | OK |
+| Portal: preguntes freqüents logístiques; els dubtes clínics es deriven a l'equip | OK |
 | `Sinapsi-v2.html` (autònom) i `index.html` (codi font) amb el mateix guió a Chrome | Mateix estat final (v2, 2 entrades a l'historial, 2 canvis, 2 avisos). **0 errors de consola** |
 | Robustesa: 200 ordres aleatoris de participants | 200/200 complets i vàlids (la v1 en tenia 81 de vàlids i 9 d'invàlids) |
 
@@ -114,9 +119,12 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | 10 | (detectat a la v2 durant les proves) La reprogramació podia moure una cita que ja estava en curs, i no la reservava | Alta | Les cites començades abans de l'avís queden fixes i ocupen els recursos |
 | 11 | (detectat a la v2 durant les proves) En reorganitzar una visita s'alliberaven AP001 i AP002 encara que no estiguessin afectades | Alta | Les reserves inicials no cancel·lades sempre es mantenen fixes |
 
+| 12 | (detectat a la revisió final) Les opcions d'incidència ignoraven les franges extraordinàries | Mitjana | `incidentOptions()` inclou `extra` i el validador Python accepta `--franja` |
+
 ## 8. Pendent o no verificat
 
-* El llibre `.xlsm` no s'ha obert. Hem confiat en els CSV, que són idèntics als del kit.
+* El llibre `.xlsm` no s'ha obert. Hem confiat en els CSV, que tenen el mateix contingut que els del kit.
 * No s'ha provat amb lectors de pantalla reals. Només s'ha revisat que hi hagi etiquetes ARIA, focus visible i que l'estat no es comuniqui només amb el color.
+* La pàgina Visita és una plantilla de captura (E12) sense persistència clínica ni integració amb cap HCE: l'esborrany només queda a l'historial local.
 * No s'ha provat a Safari ni a Firefox (només a Chrome).
 * La qualitat respecte de l'òptim només està acotada (148 davant de la cota inferior de 137). No s'ha executat cap solver exacte.

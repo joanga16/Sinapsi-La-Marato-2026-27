@@ -63,8 +63,8 @@ function go(n) { modal.close(); page = n; render(); scrollTo(0, 0) }
 
 function render() {
   const q = current()
-  $('head').innerHTML = '<div><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path stroke="#64e3c9" d="M29 8Q24 4 17 5Q8 7 10 14Q12 19 19 19Q27 19 28 25Q29 33 19 33Q12 33 8 29"/><path stroke="white" d="M34 4h0M4 34h0"/></svg>Sinapsi</div><nav aria-label="Seccions">' + titles.map((t, i) => btn(t + (i === 4 && log.length ? ' (' + log.length + ')' : ''), 'go(' + i + ')', icons[i], page === i ? 'active' : '', page === i ? 'aria-current="page"' : '')).join('') + '</nav><button type="button" class="user" onclick="go(' + (page === 5 ? 0 : 5) + ')"><span class="avatar">' + icon(page === 5 ? 'cal' : 'heart') + '</span><span>' + (page === 5 ? 'Coordinació' : 'Portal participant') + '</span></button></div>'
-  root.innerHTML = [agenda, participants, incidents, protocol, historyPage, portal][page](q)
+  $('head').innerHTML = '<div><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path stroke="#64e3c9" d="M29 8Q24 4 17 5Q8 7 10 14Q12 19 19 19Q27 19 28 25Q29 33 19 33Q12 33 8 29"/><path stroke="white" d="M34 4h0M4 34h0"/></svg>Sinapsi</div><nav aria-label="Seccions">' + titles.map((t, i) => btn(t + (i === 4 && log.length ? ' (' + log.length + ')' : ''), 'go(' + i + ')', icons[i], page === i ? 'active' : '', page === i ? 'aria-current="page"' : '')).join('') + btn('Visita', 'go(6)', 'list', page === 6 ? 'active' : '', page === 6 ? 'aria-current="page"' : '') + '</nav><button type="button" class="user" onclick="go(' + (page === 5 ? 0 : 5) + ')"><span class="avatar">' + icon(page === 5 ? 'cal' : 'heart') + '</span><span>' + (page === 5 ? 'Coordinació' : 'Portal participant') + '</span></button></div>'
+  root.innerHTML = [agenda, participants, incidents, protocol, historyPage, portal, visitPage][page](q)
 }
 function intro(t, b = '', sub = PROTOCOL.id.replace(/-/g, ' ') + ' &nbsp;/&nbsp; v' + PROTOCOL.version) {
   return '<div class="intro row"><div><div class="eyebrow">' + sub + '</div><h1>' + t + '</h1></div><div class="flex">' + b + '</div></div>'
@@ -194,9 +194,22 @@ function showRepair() {
   } else {
     const proven = r.diagnosis.every(d => d.proven)
     body += note('<h3>' + (proven ? 'Inviable demostrat amb les dades' : 'No s’ha trobat cap alternativa local') + '</h3>' + r.diagnosis.map(d => '<p><b>' + d.x.p + ' · ' + short[d.x.a] + ':</b> ' + esc(d.why) + '</p>').join('') + '<p>No s’amplien finestres ni s’ometen activitats obligatòries (R11). Cal escalar a coordinació: capacitat extraordinària autoritzada o decisió sobre el protocol.</p>', proven ? 'alert' : 'warning') +
+      '<div class="optcard"><h3>Habilitar una franja extraordinària autoritzada</h3><p class="muted">Si coordinació pot obrir capacitat addicional (per exemple, un torn extra de l’equip i la sala), Sinapsi la tracta com a franja lliure i torna a buscar alternatives locals. No relaxa cap regla.</p><div class="formgrid"><label>Recursos' + select(extraOptions(), extraOptions()[0][0], '', 'Recursos de la franja', 'xres') + '</label><label>Dia<input id="xday" type="date" min="2027-02-01" max="2027-12-31" value="' + iso(r.inc.d + 1) + '"></label><label>Des de<input id="xs" type="time" step="300" value="08:00"></label><label>Fins a<input id="xe" type="time" step="300" value="10:10"></label></div>' + btn('Afegir la franja i recalcular', 'addExtra()', 'bolt', 'primary') + '</div>' +
       btn('Calcular replanificació global (mou altres participants)', 'globalOption()', 'swap')
   }
   show('Impacte de la incidència', body + row(btn('Tancar sense canvis', 'modal.close()'), ''))
+}
+// Parells equip + sala habituals i recursos individuals, per a franges extraordinàries.
+function extraOptions() {
+  const pairsList = [...new Set(D.activitats.map(a => a.grups_simultanis))].map(g => g.split(';')).filter(([g1, g2]) => groupMembers(g1).length === 1 && groupMembers(g2).length === 1).map(([g1, g2]) => [groupMembers(g1)[0] + '+' + groupMembers(g2)[0], resources[groupMembers(g1)[0]].nom + ' + ' + resources[groupMembers(g2)[0]].nom])
+  return [...new Map(pairsList).entries(), ...D.recursos.map(r => [r.resource_id, r.nom])]
+}
+function addExtra() {
+  const r = lastRepair, d = day($('xday').value), s = min($('xs').value), e = min($('xe').value)
+  if (!(e > s)) return notify('L’hora final ha de ser posterior a la inicial.')
+  const inc = { ...r.inc, extra: [...(r.inc.extra || []), ...$('xres').value.split('+').map(x => ({ d, r: x, s, e }))] }
+  lastRepair = { inc, ...repair(approved, inc), baseVersion: r.baseVersion, requestKey: r.requestKey }
+  showRepair(); notify(lastRepair.options.length ? 'Amb la franja extraordinària hi ha ' + lastRepair.options.length + ' alternatives locals.' : 'Ni amb aquesta franja hi ha alternativa local.')
 }
 function globalOption() {
   const r = lastRepair, g = globalReplan(approved, r.opts), imp = impactOf(approved.xs, g.xs), err = audit(g)
@@ -307,6 +320,46 @@ function protocol() {
     '<div class="pad"><h2>Restriccions del protocol</h2>' + D.regles.map(x => '<div class="line"><b>' + x.rule_id + '</b> ' + pill(x.type === 'HARD' ? 'Dura' : 'Preferència', x.type === 'HARD' ? 'bad' : '') + ' &nbsp; ' + esc(x.descripcio) + '</div>').join('') + '<p class="muted" style="margin-top:12px">Les dependències estructurades (informes, precedències, D0) són a protocol.js, versionades amb el protocol ' + PROTO_LABEL + '.</p></div></div>'
 }
 
+// ---------- Visita: plantilles per professional i esborrany de curs clínic (via 03, E12) ----------
+// Es generen a partir del SoA i del registre_clinic_demo. Són esborranys: no es registra res en cap sistema clínic.
+let visitP = 'P001', visitV = 'B', drafts = {}
+const FIELDS = {
+  Neurologia: ['Situació clínica', 'Revisió d’esdeveniments adversos', 'Medicació concomitant', 'Resultats revisats', 'Observacions'],
+  Infermeria: ['Constants', 'Extracció', 'Administració i observació', 'Incidències'],
+  Neuropsicologia: ['Puntuacions', 'Observacions'],
+  Imatge: ['Prova realitzada', 'Estat de l’informe']
+}
+function clinicalState(p, v) {
+  // Continuïtat: els AE actius de visites anteriors es recuperen com a pendents de revisió; els tancats queden a l'historial.
+  const before = visits.slice(0, visits.indexOf(v) + 1)
+  const recs = D.registre_clinic_demo.filter(r => r.participant_id === p && before.includes(r.visit_id))
+  return { active: recs.filter(r => r.tipus === 'AE' && r.estat === 'ACTIU'), closed: recs.filter(r => r.tipus === 'AE' && r.estat !== 'ACTIU'), meds: recs.filter(r => r.tipus === 'CONMED'), nps: recs.filter(r => r.tipus === 'NPS') }
+}
+function visitPage(q) {
+  const acts = needed(visitP, visitV), st = clinicalState(visitP, visitV), xs = q.xs.filter(x => x.p === visitP && x.v === visitV).sort(chrono)
+  const byService = {}
+  for (const a of acts) (byService[activities[a].servei] ??= []).push(a)
+  const k = visitP + '-' + visitV
+  const auto = 'Visita ' + visitOf[visitV].nom + ' · ' + visitP + ' · ' + PROTO_LABEL + '\n' +
+    'Activitats del protocol: ' + acts.map(a => activities[a].activity_id + ' ' + short[a]).join(', ') + '.\n' +
+    (st.active.length ? 'AE pendents de revisió: ' + st.active.map(r => r.record_id + ' (' + r.valor_sintetic + ')').join(', ') + '.\n' : 'Cap AE actiu pendent.\n') +
+    (st.meds.length ? 'Medicació concomitant registrada: ' + st.meds.map(r => r.valor_sintetic).join(', ') + '.\n' : '') +
+    (st.nps.length ? 'Darrera avaluació neuropsicològica: ' + st.nps.map(r => r.valor_sintetic).join(', ') + '.\n' : '') +
+    '[Completar per l’equip: situació clínica, valoració i pla]'
+  return intro('Preparació de la visita', select(options, visitP, 'visitP=this.value;render()', 'Participant') + select(visits.map(v => [v, visitOf[v].nom]), visitV, 'visitV=this.value;render()', 'Visita'), 'Via 03 · Captura i curs clínic · Extensió') +
+    note('<b>Esborrany de demostració.</b> Plantilles generades a partir del SoA de ' + PROTO_LABEL + ' i del registre clínic sintètic. Cap camp no es desa en cap sistema clínic. El professional revisa i valida.', 'warning') +
+    '<div class="grid2">' +
+    box('<h3>Agenda de la visita</h3>' + (xs.map(x => '<div class="line">' + when(x) + ' · ' + short[x.a] + ' · ' + x.r.join(' + ') + '</div>').join('') || '<p>Sense cites a l’agenda actual.</p>')) +
+    box('<h3>Continuïtat de la informació</h3>' + (st.active.length ? st.active.map(r => '<p>' + pill('Pendent de revisió', 'amber', 'alert') + ' ' + r.record_id + ' · ' + esc(r.valor_sintetic) + ' <small>(obert a ' + r.visit_id + ')</small></p>').join('') : '<p>Cap AE actiu.</p>') + (st.closed.length ? '<details><summary>Historial (' + st.closed.length + ' AE tancats)</summary>' + st.closed.map(r => '<p>' + r.record_id + ' · ' + esc(r.valor_sintetic) + ' · ' + pill('Tancat') + '</p>').join('') + '</details>' : '') + st.meds.map(r => '<p>Medicació: ' + esc(r.valor_sintetic) + ' · ' + r.estat.toLowerCase() + '</p>').join('') + st.nps.map(r => '<p>Neuropsicologia: ' + esc(r.valor_sintetic) + '</p>').join('')) + '</div>' +
+    Object.entries(byService).map(([sv, as]) => '<section class="card pad" style="margin-top:14px"><h2>' + sv + '</h2><p class="muted">' + as.map(a => activities[a].activity_id + ' · ' + activities[a].nom + (D.schedule_of_activities[a - 1][visitV] === 'O' ? ' (condicional: activada)' : ' (obligatòria)')).join(' · ') + '</p><div class="formgrid">' + (FIELDS[sv] || ['Observacions']).map(f => '<label>' + f + '<input placeholder="—"></label>').join('') + '</div></section>').join('') +
+    '<section class="card pad" style="margin-top:14px"><h2>Esborrany de curs clínic</h2><textarea id="draft" rows="9" style="width:100%;font:inherit;padding:10px;border-radius:9px;border:1px solid #c6d3db" aria-label="Esborrany de curs clínic">' + esc(drafts[k] ?? auto) + '</textarea><div class="flex" style="margin-top:10px">' + btn('Marcar com a revisat pel professional', 'reviewDraft()', 'check', 'primary') + btn('Imprimir', 'window.print()', 'print') + '</div></section>'
+}
+function reviewDraft() {
+  const k = visitP + '-' + visitV; drafts[k] = $('draft').value
+  record({ actor: 'Professional (demo)', action: 'Esborrany de curs clínic revisat · ' + k + ' · no s’ha enviat a cap sistema clínic' })
+  render(); notify('Esborrany marcat com a revisat (simulació)')
+}
+
 // ---------- Portal del participant i acompanyant (simulació) ----------
 const live = () => approved?.xs || initial
 function portal() {
@@ -329,8 +382,21 @@ function portal() {
   out += '<section class="nextvisit" aria-label="Pròxima cita"><div class="eyebrow">Pròxima cita</div><h2>' + longDate(first.d) + '</h2><p class="big">A les <b>' + hm(first.s) + '</b> · ' + short[first.a] + ' · Edifici ' + building(first) + ', ' + resources[first.r[1]].nom + '</p></section>'
   let lastDay = null
   for (const x of next) { if (x.d !== lastDay) { const n = next.filter(y => y.d === x.d); out += '<h2>' + longDate(x.d) + '</h2><p class="muted">' + n.length + ' activitat' + (n.length > 1 ? 's' : '') + ' aquest dia · de ' + hm(n[0].s) + ' a ' + hm(n[n.length - 1].e) + '</p>'; lastDay = x.d } out += card(x) }
+  out += faq()
   if (past.length) out += '<details><summary>Cites ja realitzades (' + past.length + ')</summary>' + past.map(x => '<div class="line">' + when(x) + ' · ' + short[x.a] + '</div>').join('') + '</details>'
   return out + '</div>'
+}
+// Consultes freqüents: només informació logística derivada de les dades; els dubtes clínics es deriven a l'equip.
+function faq() {
+  const p = people[person], comp = p.acompanyant_nps === 'YES'
+  const qa = [
+    ['On he d’anar?', 'L’edifici i la sala apareixen a cada cita. Les proves d’imatge (RM i PET) són a l’edifici B; la resta, a l’edifici A.'],
+    ['Quant duraran les cites d’un dia?', 'A cada dia es mostra l’hora d’inici i de final. Entre proves hi ha temps de trasllat o descans previstos.'],
+    ['He de venir acompanyat/ada?', comp ? 'Sí, a l’avaluació neuropsicològica cal venir amb la persona que t’acompanya.' : 'No és obligatori per a cap cita, però pots venir amb algú si ho prefereixes.'],
+    ['No puc venir a una cita', 'Prem «Demanar un canvi». La cita es manté fins que coordinació respongui i veuràs l’estat aquí.'],
+    ['Tinc un dubte sobre la medicació, un símptoma o una prova', 'Aquest portal no respon preguntes clíniques. Truca a l’equip de la Unitat de Memòria (telèfon de l’equip que consta al full d’informació de l’estudi).']
+  ]
+  return '<section aria-label="Preguntes freqüents"><h2>Preguntes freqüents</h2>' + qa.map(([q, a], i) => '<details class="box"' + (i === 4 ? ' open' : '') + '><summary>' + q + '</summary><p>' + a + '</p></details>').join('') + '</section>'
 }
 function confirmAttend(k) { attend[k] = true; record({ actor: person + ' (portal)', action: 'Assistència confirmada · ' + k }); render(); notify('Assistència confirmada (simulació)') }
 function requestChange(k) {

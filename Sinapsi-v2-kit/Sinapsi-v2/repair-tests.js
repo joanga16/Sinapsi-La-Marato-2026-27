@@ -44,7 +44,6 @@ const x2 = base.xs.find(x => x.p === 'P002' && x.v === 'S' && x.a === 2)
 const rm2 = repair(base, { kind: 'move', key: key(x2), notice: 0 })
 assert(rm2.options.length); assert(rm2.options.every(o => !audit(o.plan).length))
 assert(!rm2.options[0].plan.xs.some(y => sig(y) === sig(x2)), 'la nova hora no és la mateixa')
-console.log('Proves de reprogramació superades')
 // Cap alternativa pot moure una cita començada abans de l'avís (realitzada o en curs).
 const noStartedMoved = (r, inc) => r.options.every(o => o.impact.moved.every(m => !m.from || m.from.d * 1440 + m.from.s >= inc.notice))
 for (const inc2 of [inc, { kind: 'block', target: 'NEU01', d: 15, s: 480, e: 900, notice: 14 * 1440 + 600 }, { kind: 'block', target: 'RM01', d: 1, s: 535, e: 780, notice: 720 }]) {
@@ -54,3 +53,12 @@ for (const inc2 of [inc, { kind: 'block', target: 'NEU01', d: 15, s: 480, e: 900
 const r3 = repair(base, { kind: 'block', target: 'PET01', d: 2, s: 480, e: 840, notice: 480 })
 assert.equal(r3.options.length, 0); const g3 = globalReplan(base, r3.opts); assert.deepEqual(audit(g3), []); assert.equal(g3.issues.length, 0)
 console.log('E03 sobre agenda validada: sense alternativa local; replanificació global vàlida movent', impactOf(base.xs, g3.xs).moved.length, 'cites')
+// Franja extraordinària autoritzada (PET dijous 4/2 08:00–10:10): torna a haver-hi alternatives locals.
+const incX = { kind: 'block', target: 'PET01', d: 2, s: 480, e: 840, notice: 480, extra: [{ d: 3, r: 'PET01', s: 480, e: 610 }, { d: 3, r: 'PET_SALA', s: 480, e: 610 }] }
+const rx = repair(base, incX)
+assert(rx.options.length); assert(rx.options.every(o => !audit(o.plan).length))
+assert(rx.options[0].impact.moved.length < impactOf(base.xs, g3.xs).moved.length)
+assert(rx.options[0].plan.xs.some(x => x.d === 3 && x.r.includes('PET01')), 'fa servir la franja extraordinària')
+fs.writeFileSync('sortida/agenda_reparada_PET_franja.csv', toCsv(planRows(rx.options[0].plan)))
+console.log('PET 3/2 amb franja extraordinària el 4/2: alternativa local que mou', rx.options[0].impact.moved.length, 'cites (sense franja, la global en movia', impactOf(base.xs, g3.xs).moved.length + ')')
+console.log('Proves de reprogramació superades')

@@ -8,7 +8,7 @@
 //     | {kind:'absence', p, d, s, e, notice}         la persona no pot venir
 //     | {kind:'move', key, notice}                   sol·licitud de canvi d'una cita concreta
 function incidentOptions(inc, plan) {
-  const o = { blocks: [], unavailable: [], start: inc.notice }
+  const o = { blocks: [], unavailable: [], start: inc.notice, extra: inc.extra || [] }   // extra: franges extraordinàries autoritzades
   if (inc.kind === 'block') o.blocks.push({ target: inc.target, from: inc.d, to: inc.d2 ?? inc.d, s: inc.s, e: inc.e, label: 'CUSTOM' })
   if (inc.kind === 'absence') o.unavailable.push({ p: inc.p, d: inc.d, s: inc.s, e: inc.e })
   if (inc.kind === 'move') {
@@ -19,9 +19,10 @@ function incidentOptions(inc, plan) {
 }
 function describeIncident(inc) {
   const when = inc.d != null ? weekdays[inc.d % 7].toLowerCase() + ' ' + date(inc.d) + ' ' + hm(inc.s) + '–' + hm(inc.e) : ''
-  if (inc.kind === 'block') return (resources[inc.target]?.nom || 'Grup ' + inc.target) + ' no disponible · ' + when
-  if (inc.kind === 'absence') return inc.p + ' no pot venir · ' + when
-  return 'Sol·licitud de canvi · ' + inc.key
+  const extra = inc.extra?.length ? ' · + franja extraordinària ' + [...new Set(inc.extra.map(x => date(x.d) + ' ' + hm(x.s) + '–' + hm(x.e)))].join(', ') + ' (' + inc.extra.map(x => x.r).join('+') + ')' : ''
+  if (inc.kind === 'block') return (resources[inc.target]?.nom || 'Grup ' + inc.target) + ' no disponible · ' + when + extra
+  if (inc.kind === 'absence') return inc.p + ' no pot venir · ' + when + extra
+  return 'Sol·licitud de canvi · ' + inc.key + extra
 }
 // Cites afectades i motiu verificable (inclou el marge posterior de 10 min).
 function affectedBy(plan, inc) {
