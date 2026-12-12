@@ -1,8 +1,8 @@
-# Com funciona el motor de Nexe (i com defensar-lo)
+# Com funciona el motor de Sinapsi (i com defensar-lo)
 
 ## 1. En 20 segons, per a l'equip mèdic
 
-> «Nexe llegeix el protocol i els calendaris i proposa una agenda. Abans d'ensenyar-la, la revisa regla per regla. Si s'espatlla una màquina, no ho torna a fer tot de cap i de nou. Busca la manera de moure el mínim de cites i us ensenya les opcions. Cap canvi s'aplica fins que una persona de coordinació l'aprova. Si no hi ha cap solució possible, us diu per què.»
+> «Sinapsi llegeix el protocol i els calendaris i proposa una agenda. Abans d'ensenyar-la, la revisa regla per regla. Si s'espatlla una màquina, no ho torna a fer tot de cap i de nou. Busca la manera de moure el mínim de cites i us ensenya les opcions. Cap canvi s'aplica fins que una persona de coordinació l'aprova. Si no hi ha cap solució possible, us diu per què.»
 
 ## 2. En un minut, per a un jurat tècnic
 
@@ -162,4 +162,4 @@ Si **tots** els D0 fallen alguna condició, la inviabilitat queda **demostrada**
 
 * **E05 (P003):** l'únic D0 amb disponibilitat és el dimarts 23/2. La basal necessita 310 min i entre el 21 i el 25/2 la persona només en té 240. **Demostrat.**
 * **E06:** per a cada D0 entre setmana, no hi ha cap franja de PET amiloide entre D0−28 i D0−1 (tot el PET està bloquejat al febrer i al març). **Demostrat** per als 10 participants.
-* **PET bloquejat 15–28/2** (incidència en directe): en tres de les set cites afectades (P004, P005 i P006) està demostrat amb el D0 actual. En la resta hi ha franges però no encaixen sense moure altres persones. Nexe ho marca com a «no trobat» i ofereix la replanificació global com a últim recurs.
+* **PET bloquejat 15–28/2** (incidència en directe): en tres de les set cites afectades (P004, P005 i P006) està demostrat amb el D0 actual. En la resta hi ha franges però no encaixen sense moure altres persones. Sinapsi ho marca com a «no trobat» i ofereix la replanificació global com a últim recurs.

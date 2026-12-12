@@ -1,22 +1,22 @@
-# Pitch, demo guiada i defensa · Nexe
+# Pitch, demo guiada i defensa · Sinapsi
 
-**Preparació (abans de pujar a l'escenari, 1 min):** obriu `Nexe-v2.html#reset` → *Revisar proposta* → Responsable: «Coordinació» → *Validar i publicar*. Deixeu-ho a la pantalla *Agenda*, setmana de l'1 al 5 de febrer. Tingueu oberta en una altra pestanya la presentació `Guio-Nexe-v2.html`.
+**Preparació (abans de pujar a l'escenari, 1 min):** obriu `Sinapsi-v2.html#reset` → *Revisar proposta* → Responsable: «Coordinació» → *Validar i publicar*. Deixeu-ho a la pantalla *Agenda*, setmana de l'1 al 5 de febrer. Tingueu oberta en una altra pestanya la presentació `Guio-Sinapsi-v2.html`.
 
 ## 1. Pitch de 3 minuts
 
 | Temps | Qui parla i què diu | Què es veu a la pantalla |
 |---|---|---|
 | 0:00–0:25 · **El problema humà** | «La Maria (persona fictícia, la P001 de les dades) té 74 anys i participa en un assaig d'Alzheimer. Demà a les nou té la ressonància i la seva filla ha demanat el dia lliure per acompanyar-la. Avui a les dotze ens diuen que la màquina estarà espatllada de 9 a 13. Ara mateix, coordinació hauria de revisar quatre calendaris, el protocol i les cites de les altres persones, i tot a mà.» | Diapositiva 1 |
-| 0:25–0:40 · **Què és Nexe** | «Nexe llegeix el protocol i els calendaris de Sant Pau i manté una agenda validada de 478 activitats per a 10 participants. Però la clau és què passa quan alguna cosa falla.» | Pestanya Nexe: agenda validada, panell «Tot en ordre» |
-| 0:40–1:30 · **Demo: l'avaria** | «Entrem l'avaria tal com ens arriba: equip RM, dimarts, de 9 a 13, avís dilluns a les 12.» Clic. «Nexe detecta dues cites afectades, no una: la de la Maria i una altra persona a les 11:30. Fixeu-vos en el motiu: la reserva més els deu minuts de marge se solapa amb l'avaria. Les altres 476 cites no es toquen i les ja fetes tampoc. Ens proposa tres alternatives, cadascuna validada contra les dotze regles del protocol. La A només mou aquestes dues cites. La Maria passa a les 8:00, i el marge acaba exactament a les 9:00, quan comença l'avaria.» | Modal *Impacte de la incidència* |
-| 1:30–1:55 · **Qui decideix** | «Nexe no decideix. Ho fa la coordinadora: veu l'abans i el després, posa el seu nom i el motiu, i valida. Si mentrestant algú hagués canviat l'agenda, Nexe l'obligaria a recalcular.» | Agenda amb les cites ratllades i les noves → *Validar i publicar* |
+| 0:25–0:40 · **Què és Sinapsi** | «Sinapsi llegeix el protocol i els calendaris de Sant Pau i manté una agenda validada de 478 activitats per a 10 participants. Però la clau és què passa quan alguna cosa falla.» | Pestanya Sinapsi: agenda validada, panell «Tot en ordre» |
+| 0:40–1:30 · **Demo: l'avaria** | «Entrem l'avaria tal com ens arriba: equip RM, dimarts, de 9 a 13, avís dilluns a les 12.» Clic. «Sinapsi detecta dues cites afectades, no una: la de la Maria i una altra persona a les 11:30. Fixeu-vos en el motiu: la reserva més els deu minuts de marge se solapa amb l'avaria. Les altres 476 cites no es toquen i les ja fetes tampoc. Ens proposa tres alternatives, cadascuna validada contra les dotze regles del protocol. La A només mou aquestes dues cites. La Maria passa a les 8:00, i el marge acaba exactament a les 9:00, quan comença l'avaria.» | Modal *Impacte de la incidència* |
+| 1:30–1:55 · **Qui decideix** | «Sinapsi no decideix. Ho fa la coordinadora: veu l'abans i el després, posa el seu nom i el motiu, i valida. Si mentrestant algú hagués canviat l'agenda, Sinapsi l'obligaria a recalcular.» | Agenda amb les cites ratllades i les noves → *Validar i publicar* |
 | 1:55–2:15 · **Què veu la família** | «I això és el que veu la Maria: un avís en llenguatge clar, la pròxima cita amb el dia de la setmana, l'hora, l'edifici i la sala, i quan ha de venir acompanyada. Mai li ensenyem una proposta pendent.» | Portal del participant → P001 |
-| 2:15–2:40 · **Saber aturar-se** | «Ara un cas sense solució: el PET està saturat durant dos mesos. Nexe no s'inventa cap agenda. Demostra que no hi ha cap franja de PET amiloide per a cap D0 admissible i ho escala a coordinació. Descartem la simulació i l'agenda validada queda intacta.» | E06 → modal *inviable demostrat* → *Descartar* |
+| 2:15–2:40 · **Saber aturar-se** | «Ara un cas sense solució: el PET està saturat durant dos mesos. Sinapsi no s'inventa cap agenda. Demostra que no hi ha cap franja de PET amiloide per a cap D0 admissible i ho escala a coordinació. Descartem la simulació i l'agenda validada queda intacta.» | E06 → modal *inviable demostrat* → *Descartar* |
 | 2:40–3:00 · **Resultats i límits** | «Tot el que heu vist ho hem verificat amb un segon validador escrit des de zero, amb setze proves que intenten trencar-lo. Sobre dades sintètiques, la v1 movia 63 cites per aquesta avaria i nosaltres en movem 2. No hem mesurat cap estalvi real. Us proposem un pilot de vuit setmanes amb coordinació per mesurar-lo.» | Diapositiva final |
 
 ## 2. Versió d'un minut
 
-«A la Unitat de Memòria, una màquina espatllada obliga a revisar a mà calendaris, protocol i altres pacients. **Nexe** manté una agenda validada de l'assaig i, quan passa un imprevist, troba les cites afectades i proposa alternatives que **mouen el mínim**. Cada alternativa es comprova contra les dotze regles del protocol. [Demo: avaria → 2 cites afectades → alternativa A → validar → portal.] Una persona de coordinació sempre decideix, i el participant veu només cites confirmades. Si no hi ha solució, Nexe ho demostra i ho escala. Ho hem verificat amb un validador independent. Proposem un pilot per mesurar l'impacte real.»
+«A la Unitat de Memòria, una màquina espatllada obliga a revisar a mà calendaris, protocol i altres pacients. **Sinapsi** manté una agenda validada de l'assaig i, quan passa un imprevist, troba les cites afectades i proposa alternatives que **mouen el mínim**. Cada alternativa es comprova contra les dotze regles del protocol. [Demo: avaria → 2 cites afectades → alternativa A → validar → portal.] Una persona de coordinació sempre decideix, i el participant veu només cites confirmades. Si no hi ha solució, Sinapsi ho demostra i ho escala. Ho hem verificat amb un validador independent. Proposem un pilot per mesurar l'impacte real.»
 
 ## 3. Demostració guiada: clics exactes
 
@@ -48,17 +48,17 @@
 2. **Per què aquest algorisme i no un solver?** Resol el cas en 60 ms dins d'un sol HTML sense internet, el podem explicar pas a pas i la validesa no depèn d'ell. Un solver com CP-SAT tindria sentit per demostrar l'òptim o gestionar molts assajos alhora. És el següent pas, en un servei a part.
 3. **És òptim?** No ho garantim. Està com a molt un 8 % per sobre d'una cota inferior demostrada (137 dies, davant dels 148 que obtenim). Amb més temps de cerca hem arribat a 145.
 4. **Com mesureu l'impacte?** Avui només comparem plans sintètics: dues estratègies (−13 dies, −1.710 min) i la v1 contra la v2 davant la mateixa avaria (63 cites mogudes contra 2). L'impacte real s'ha de mesurar en un pilot: temps fins a validar, cites confirmades modificades per incidència, dies presencials per persona i trucades evitades.
-5. **Què passa si falla una prova?** Si és un recurs, es configura com a incidència i Nexe proposa les alternatives. Si és un resultat (un informe endarrerit, com a E04), es retarda la seva disponibilitat i les dependències es recalculen.
+5. **Què passa si falla una prova?** Si és un recurs, es configura com a incidència i Sinapsi proposa les alternatives. Si és un resultat (un informe endarrerit, com a E04), es retarda la seva disponibilitat i les dependències es recalculen.
 6. **Com afegiríeu un altre protocol?** Les durades, els grups, les finestres, el SoA i els calendaris ja venen dels CSV. El que és específic d'un protocol (informes, precedències, D0) és a `protocol.js` amb una versió. Un segon estudi seria un segon objecte com aquest i compartiria el calendari de recursos (vegeu `docs/ADAPTABILITAT.md`). No ho hem provat amb un segon estudi real.
 7. **Quines dades es guarden?** Només sintètiques i només al navegador (`localStorage`): l'agenda validada, l'historial, les sol·licituds i els avisos. No hi ha servidor ni dades clíniques. En producció caldria un servidor de l'hospital, identitat, permisos i auditoria protegida.
 8. **Com s'integraria a l'hospital?** No hi ha cap integració feta. El camí seria llegir les disponibilitats exportades (com aquests CSV), escriure propostes perquè les validi coordinació i, més endavant, connectar-ho amb l'agenda corporativa mitjançant les interfícies que aprovi l'hospital. No diem que estigui connectat amb SAP, REDCap ni Outlook.
 9. **Què heu fet amb ChatGPT i Claude?** ChatGPT va generar la primera versió: el motor constructiu, la interfície i les proves. Claude ha fet una auditoria independent: ha trobat que una incidència movia 63 cites, que el límit diari tenia un error i que la cerca depenia de l'ordre. Ha escrit la reprogramació local, el validador en Python, el diagnòstic d'inviabilitat i la documentació. Nosaltres hem decidit l'enfocament, hem revisat el codi i som els qui el defensem. Totes les xifres es poden reproduir amb `sh test.sh`.
-10. **Per què hauria de confiar-hi un metge?** Perquè Nexe no pren cap decisió clínica. Aplica regles logístiques del protocol, mostra per què proposa cada canvi i sempre espera la validació d'una persona. Quan no sap resoldre una situació, ho diu.
+10. **Per què hauria de confiar-hi un metge?** Perquè Sinapsi no pren cap decisió clínica. Aplica regles logístiques del protocol, mostra per què proposa cada canvi i sempre espera la validació d'una persona. Quan no sap resoldre una situació, ho diu.
 
 ## 5. Pla alternatiu si falla la demo
 
 1. Recarregueu amb `#reset` i torneu a validar la base (20 s).
-2. Si el portàtil falla, obriu `Nexe-v2.html` des del pendrive en un altre ordinador (no necessita internet).
+2. Si el portàtil falla, obriu `Sinapsi-v2.html` des del pendrive en un altre ordinador (no necessita internet).
 3. Si no hi ha cap ordinador, ensenyeu les captures de `docs/captures/` en ordre: 03 → 04 → 05 → 06 → 08 → 10. El text del pitch no canvia.
 
 ## 6. Pilot proposat

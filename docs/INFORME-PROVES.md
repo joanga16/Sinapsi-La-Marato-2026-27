@@ -1,4 +1,4 @@
-# Informe de proves · Nexe v2
+# Informe de proves · Sinapsi v2
 
 Entorn: Ubuntu (contenidor), Node 22.23, Python 3.13 i Google Chrome amb Playwright per a les proves de navegador. Totes les proves es reprodueixen amb `sh test.sh` (≈10 s, codi de sortida 0). La sortida completa és a `docs/sortida-test.txt`.
 
@@ -95,7 +95,7 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | Proposta obsoleta (canvia la versió validada) → s'obliga a recalcular | OK |
 | Comparació d'estratègies amb comprovació de cobertura | OK |
 | Restablir la demo | OK |
-| `Nexe-v2.html` (autònom) i `index.html` (codi font) amb el mateix guió a Chrome | Mateix estat final (v2, 2 entrades a l'historial, 2 canvis, 2 avisos). **0 errors de consola** |
+| `Sinapsi-v2.html` (autònom) i `index.html` (codi font) amb el mateix guió a Chrome | Mateix estat final (v2, 2 entrades a l'historial, 2 canvis, 2 avisos). **0 errors de consola** |
 | Robustesa: 200 ordres aleatoris de participants | 200/200 complets i vàlids (la v1 en tenia 81 de vàlids i 9 d'invàlids) |
 
 ## 7. Errors trobats i corregits

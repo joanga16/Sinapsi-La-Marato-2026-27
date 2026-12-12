@@ -1,6 +1,6 @@
 # Canvis respecte de la v1 (ChatGPT) i justificació
 
-La v1 es conserva sense cap canvi a `../v1-ChatGPT-original/` (`Nexe.html` funciona com a còpia de seguretat). La v2 és un projecte diferent: `Nexe-v2/` i `Nexe-v2.html`.
+La v1 es conserva sense cap canvi a `../v1-ChatGPT-original/` (`Nexe.html` funciona com a còpia de seguretat; la v1 encara porta el nom antic del projecte, Nexe). La v2 és un projecte diferent: `Sinapsi-v2/` i `Sinapsi-v2.html`.
 
 ## Diagnòstic de la v1 (de més a menys greu)
 

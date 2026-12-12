@@ -1,4 +1,4 @@
-# Nexe v2 · BitsxLaMarató 2026
+# Sinapsi v2 · BitsxLaMarató 2026
 
 Prototip en català per coordinar i reprogramar assajos clínics a la Unitat de Memòria. Treballa amb el protocol fictici NEURO-RUTA 02 v2.1 i amb les dades sintètiques de l'organització. No hi poseu mai dades reals de pacients.
 
@@ -6,9 +6,9 @@ La versió 2 continua la feina de la primera versió (generada amb ChatGPT), que
 
 ## 1. Obrir la demo (sense instal·lar res)
 
-Obriu **`Nexe-v2.html`** amb Chrome, Edge o Firefox. És un sol fitxer autònom que funciona sense internet.
+Obriu **`Sinapsi-v2.html`** amb Chrome, Edge o Firefox. És un sol fitxer autònom que funciona sense internet.
 
-* **Restablir l'estat inicial:** Historial → *Restablir demo*. També podeu afegir `#reset` al final de l'adreça (per exemple, `file:///.../Nexe-v2.html#reset`) i recarregar.
+* **Restablir l'estat inicial:** Historial → *Restablir demo*. També podeu afegir `#reset` al final de l'adreça (per exemple, `file:///.../Sinapsi-v2.html#reset`) i recarregar.
 * Feu tota la demo amb la mateixa pestanya i la mateixa adreça. L'estat es desa a `localStorage`, que és diferent per a cada adreça i navegador.
 * Una finestra privada sempre comença de zero.
 
@@ -20,10 +20,10 @@ Requisits: Python 3.9 o posterior i Node.js 18 o posterior. No cal instal·lar c
 
 ```bash
 sudo apt install python3 nodejs        # si no els teniu
-cd Nexe-v2
+cd Sinapsi-v2
 python3 build.py                       # data/*.csv → data.js
 sh test.sh                             # totes les proves (≈10 s)
-python3 pack.py                        # genera ../Nexe-v2.html
+python3 pack.py                        # genera ../Sinapsi-v2.html
 python3 -m http.server 8000 --bind 127.0.0.1   # opcional: http://127.0.0.1:8000
 ```
 
@@ -32,7 +32,7 @@ python3 -m http.server 8000 --bind 127.0.0.1   # opcional: http://127.0.0.1:8000
 Instal·leu Python des de python.org (marqueu «Add to PATH») i Node LTS des de nodejs.org. Després:
 
 ```powershell
-cd Nexe-v2
+cd Sinapsi-v2
 py build.py
 py pack.py
 # Proves: Git Bash executa test.sh directament (sh test.sh).
@@ -47,9 +47,9 @@ py -I verificacio\proves_negatives.py data sortida
 
 ### VS Code
 
-1. *File → Open Folder* i trieu `Nexe-v2`.
+1. *File → Open Folder* i trieu `Sinapsi-v2`.
 2. Editeu el codi. Per obrir `index.html` amb el codi font separat, feu-hi clic dret i trieu *Open with Live Server* (extensió Live Server) o obriu-lo directament al navegador.
-3. Al terminal integrat: `python3 build.py && sh test.sh && python3 pack.py`. Regenereu sempre `Nexe-v2.html` amb `pack.py` després de qualsevol canvi. Mai l'editeu a mà.
+3. Al terminal integrat: `python3 build.py && sh test.sh && python3 pack.py`. Regenereu sempre `Sinapsi-v2.html` amb `pack.py` després de qualsevol canvi. Mai l'editeu a mà.
 
 ## 3. Estructura
 
@@ -62,7 +62,7 @@ py -I verificacio\proves_negatives.py data sortida
 | `validate.js` | `audit()`: comprova R01–R12 sobre una agenda sencera. També l'exportació a CSV. |
 | `repair.js` | Incidències configurables, cites afectades, reprogramació local en tres nivells i diagnòstic d'inviabilitat. |
 | `app.js`, `style.css`, `index.html` | La interfície. |
-| `pack.py` | Fusiona el codi font en `../Nexe-v2.html`, l'HTML autònom. |
+| `pack.py` | Fusiona el codi font en `../Sinapsi-v2.html`, l'HTML autònom. |
 | `tests.js`, `repair-tests.js`, `ui-flow*.js` | Proves amb Node. |
 | `verificacio/` | Validador independent en Python i proves negatives i de frontera. |
 | `tools/` | Exportació d'agendes i experiment sobre l'ordre dels participants. |
@@ -72,7 +72,7 @@ py -I verificacio\proves_negatives.py data sortida
 ## 4. Si la demo falla a l'escenari
 
 1. Recarregueu amb `#reset` al final de l'adreça.
-2. Si continua fallant, obriu `Nexe-v2.html` en una finestra privada.
+2. Si continua fallant, obriu `Sinapsi-v2.html` en una finestra privada.
 3. Si no es pot obrir, feu servir `../v1-ChatGPT-original/Nexe.html` per a la part de planificació.
 4. Pla C: les captures de `docs/captures/` i els CSV de `sortida/`. El guió alternatiu és a `docs/PITCH-I-DEFENSA.md`.
 
