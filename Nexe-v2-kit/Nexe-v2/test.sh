@@ -1,0 +1,15 @@
+#!/bin/sh
+# Executa totes les proves. Requisits: Node 18+ i Python 3.9+.
+set -eu
+cd "$(dirname "$0")"
+python3 build.py >/dev/null
+echo "== Motor i validador JS"; cat data.js protocol.js motor.js validate.js repair.js tests.js | node
+echo "== Reprogramació local"; cat data.js protocol.js motor.js validate.js repair.js repair-tests.js | node
+echo "== Fluxos de la interfície"; cat ui-flow.js data.js protocol.js motor.js validate.js repair.js app.js ui-flow-steps.js | node
+echo "== Exportació d'agendes"; cat data.js protocol.js motor.js validate.js tools/exporta.js | node - sortida >/dev/null
+echo "== Validador independent (Python) sobre les 14 agendes"
+for f in sortida/agenda_BASE_*.csv sortida/agenda_E0*.csv; do python3 -I verificacio/validador_independent.py data "$f" | tail -1; done
+echo "== Validador independent sobre l'agenda reparada (RM01 bloquejada)"
+python3 -I verificacio/validador_independent.py data sortida/agenda_reparada_RM01.csv --escenari BASE --bloqueig RM01,2027-02-02,09:00,13:00 --avis 2027-02-01T12:00 --cancel AP002 --previa sortida/agenda_validada_base.csv | tail -1
+echo "== Proves negatives i de frontera (Python)"
+python3 -I verificacio/proves_negatives.py data sortida | tail -1

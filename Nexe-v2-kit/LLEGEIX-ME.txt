@@ -1,0 +1,5 @@
+Nexe v2 · BitsxLaMarató 2026
+- Nexe-v2.html: demo autònoma (sense internet). Restablir: afegiu #reset a l'adreça.
+- Guio-Nexe-v2.html: presentació amb guió oral (tecla g per mostrar/amagar-lo).
+- Nexe-v2/: codi font, dades, proves (sh test.sh) i documentació (README.md i docs/).
+- v1-ChatGPT-original/: versió inicial, conservada sense cap canvi com a referència i còpia de seguretat.
