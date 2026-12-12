@@ -6,7 +6,7 @@ Entorn: Ubuntu (contenidor), Node 22.23, Python 3.13 i Google Chrome amb Playwri
 
 | Fitxer | Estat |
 |---|---|
-| Kit de ChatGPT (`.tar.xz`, no `.zip`) | Descomprimit sense errors: `Nexe/`, `Nexe.html`, `Guio-Nexe.html` |
+| Kit de ChatGPT (v1, punt de partida) | Llegit i auditat. Ja no s'inclou als lliurables |
 | 12 CSV de dades + `LLEGEIX-ME.txt` | Contingut idèntic als oficials pujats a la carpeta del repte (comparat línia a línia; només canvien els salts de línia CRLF → LF) |
 | Protocol NEURO-RUTA 02 v2.1 (PDF de 8 pàgines) i enunciat (PDF) | Llegits |
 | Dues presentacions `.pptx` i dues imatges `.png` | Rebudes. No s'han fet servir per a la lògica |
