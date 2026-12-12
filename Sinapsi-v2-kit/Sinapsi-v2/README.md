@@ -6,7 +6,7 @@ El punt de partida va ser un primer prototip generat amb ChatGPT (v1), que ja no
 
 ## 1. Obrir la demo (sense instal·lar res)
 
-Obriu **`Sinapsi-v2.html`** amb Chrome, Edge o Firefox. És un sol fitxer autònom que funciona sense internet.
+Obriu **`../Sinapsi-v2.html`** (a la carpeta `Sinapsi-v2-kit/`, la genera `pack.py`) amb Chrome, Edge o Firefox. La presentació amb guió és `../Guio-Sinapsi-v2.html`. És un sol fitxer autònom que funciona sense internet.
 
 * **Restablir l'estat inicial:** Historial → *Restablir demo*. També podeu afegir `#reset` al final de l'adreça (per exemple, `file:///.../Sinapsi-v2.html#reset`) i recarregar.
 * Feu tota la demo amb la mateixa pestanya i la mateixa adreça. L'estat es desa a `localStorage`, que és diferent per a cada adreça i navegador.
