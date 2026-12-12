@@ -103,6 +103,20 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | `Sinapsi-v2.html` (autònom) i `index.html` (codi font) amb el mateix guió a Chrome | Mateix estat final (v2, 2 entrades a l'historial, 2 canvis, 2 avisos). **0 errors de consola** |
 | Robustesa: 200 ordres aleatoris de participants | 200/200 complets i vàlids (la v1 en tenia 81 de vàlids i 9 d'invàlids) |
 
+## 6 bis. Rols, calendaris i segon estudi (segona ronda)
+
+| Prova | Esperat | Observat | Estat |
+|---|---|---|---|
+| E07 · El responsable de Neuropsicologia no veu ni pot triar recursos d'altres seccions | Bloquejat | RM01 no apareix; si es força, «Sense permís» i l'intent queda a l'historial | OK |
+| E07 · Retira NPS01 dc. 17/2 de 09:00 a 14:00 (avís 10/2) | Cita afectada detectada | 1 cita (P004, neuropsicologia 11:05). Alternativa: mateixa hora amb NPS02 | OK |
+| E07 · La proposta del responsable no canvia l'agenda | Pendent de coordinació | `approve()` i `review()` bloquejats per al responsable; coordinació la valida (v2) | OK |
+| Professional de Neurologia | Només activitats del seu servei, sense incidències | Totes les cites visibles són de Neurologia; Incidències no accessible | OK |
+| E08 · NPS publicat només fins al 28/2 | Alerta, recordatori, escalat | Alerta amb 28 cites provisionals; recordatori → escalat; Imatge no pot publicar NPS; el responsable de Neuropsicologia sí | OK |
+| E11 · MEMO-PREV 01 amb el mateix motor | Complet i vàlid | 68 activitats, 4/4 itineraris, 0 errors, 0 conflictes amb NEURO-RUTA 02 | OK |
+| E11 · Validador Python independent sobre les dues agendes | Sense conflictes | 546 cites, 0 errors | OK |
+| E11 · Prova negativa: planificat sense calendari compartit | Conflictes detectats | 60 errors detectats | OK |
+| Chrome real (`Sinapsi-v2.html` i `index.html`): rols, E07, E08 i E11 | 0 errors de consola | 0 errors | OK |
+
 ## 7. Errors trobats i corregits
 
 | # | Error | Gravetat | Correcció |
@@ -126,5 +140,6 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 * El llibre `.xlsm` no s'ha obert. Hem confiat en els CSV, que tenen el mateix contingut que els del kit.
 * No s'ha provat amb lectors de pantalla reals. Només s'ha revisat que hi hagi etiquetes ARIA, focus visible i que l'estat no es comuniqui només amb el color.
 * La pàgina Visita és una plantilla de captura (E12) sense persistència clínica ni integració amb cap HCE: l'esborrany només queda a l'historial local.
+* Els rols són de demostració: no hi ha autenticació, i el canvi de rol és un selector.
 * No s'ha provat a Safari ni a Firefox (només a Chrome).
 * La qualitat respecte de l'òptim només està acotada (148 davant de la cota inferior de 137). No s'ha executat cap solver exacte.

@@ -29,6 +29,7 @@ const stamp = t => t < 0 ? 'inici (31 gen.)' : date(Math.floor(t / 1440)) + ' ' 
 const short = ['', 'Consentiment', 'Neurologia', 'Extracció', 'Neuropsicologia', 'RM cerebral', 'PET amiloide', 'PET tau', 'Validació', 'Administració', 'Tancament']
 const services = ['Neurologia', 'Infermeria', 'Neuropsicologia', 'Imatge'], color = x => 'c' + services.indexOf(activities[x.a].servei)
 const titles = ['Agenda', 'Participants', 'Incidències', 'Protocol', 'Historial'], icons = ['cal', 'people', 'bolt', 'file', 'history']
+const pageTitles = [...titles, 'Portal', 'Visita', 'Calendaris', 'Estudis'], pageIcons = [...icons, 'heart', 'list', 'clock', 'file']
 const scenarioNames = { BASE: 'Base', E01: 'Avaria de la RM', E02: 'Cancel·lació del consentiment', E03: 'PET fora de servei', E04: 'Retard de l’informe de RM', E05: 'Disponibilitat reduïda', E06: 'Saturació del PET' }
 const title = c => c === 'BASE' ? 'Base' : c + ' · ' + scenarioNames[c]
 const modes = { compact: 'Concentrar visites', fast: 'Avançar dates' }
@@ -40,10 +41,10 @@ const PROTO_LABEL = PROTOCOL.id + ' v' + PROTOCOL.version
 // local). preview: proposta en revisió {plan, kind, label, baseVersion, incident?, requestKey?}.
 const STORE = 'sinapsi-v2'
 let page = 0, week = 0, list = false, who = '', res = '', person = 'P001', timer
-let approved = null, version = 0, log = [], requests = {}, notices = [], attend = {}, preview = null, cache = {}, lastRepair = null
+let approved = null, version = 0, log = [], requests = {}, notices = [], attend = {}, preview = null, cache = {}, lastRepair = null, role = 'coord', published = {}, reminders = {}
 if (typeof location !== 'undefined' && location.hash === '#reset') { try { localStorage.removeItem(STORE) } catch { } }
-try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) ({ approved, version, log, requests, notices, attend } = s) } catch { }
-function save() { try { localStorage.setItem(STORE, JSON.stringify({ approved, version, log, requests, notices, attend })) } catch { notify('Sense persistència: mantén la pestanya oberta.') } }
+try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) ({ approved, version, log, requests, notices, attend } = s, role = s.role || 'coord', published = s.published || {}, reminders = s.reminders || {}) } catch { }
+function save() { try { localStorage.setItem(STORE, JSON.stringify({ approved, version, log, requests, notices, attend, role, published, reminders })) } catch { notify('Sense persistència: mantén la pestanya oberta.') } }
 function record(entry) { log.unshift({ n: log.length + 1, time: new Date().toLocaleString('ca-ES'), protocol: PROTO_LABEL, ...entry }); save() }
 function get(code = 'BASE', mode = 'compact') { return cache[code + mode] ??= plan(code, mode) }
 const current = () => preview?.plan || approved || get()
@@ -61,10 +62,33 @@ function notify(s) { $('toast').textContent = s; clearTimeout(timer); timer = se
 function show(t, s) { modal.innerHTML = row('<h2 id="modaltitle">' + t + '</h2>', arrow('close', 'modal.close()', 'Tanca')) + s; modal.setAttribute('aria-labelledby', 'modaltitle'); if (!modal.open) modal.showModal(); modal.scrollTop = 0 }
 function go(n) { modal.close(); page = n; render(); scrollTo(0, 0) }
 
+
+// ---------- Rols i permisos (E07) ----------
+// Demostració sense autenticació: el rol triat decideix què es veu i què es pot fer. En producció vindria de la identitat de l'hospital.
+const SECTIONS = { Neurologia: ['NEU', 'CONS'], Neuropsicologia: ['NPS', 'SALA_NPS'], Infermeria: ['ENF', 'BOX', 'CADIRA'], Imatge: ['PET', 'RM', 'SALA_PET', 'SALA_RM'] }
+const ROLES = [['coord', 'Coordinació'], ...services.map(s => ['cap:' + s, 'Responsable de ' + s]), ...services.map(s => ['prof:' + s, 'Professional de ' + s])]
+const roleKind = () => role.split(':')[0], roleSvc = () => role.split(':')[1], isCoord = () => role === 'coord'
+const roleName = () => (ROLES.find(r => r[0] === role) || ROLES[0])[1]
+const myGroups = () => isCoord() ? groupList : SECTIONS[roleSvc()]
+const myResources = () => D.recursos.filter(r => myGroups().includes(r.group_id)).map(r => r.resource_id)
+// Pàgines: 0 agenda, 1 participants, 2 incidències, 3 protocol, 4 historial, 5 portal, 6 visita, 7 calendaris, 8 estudis.
+const allowedPages = () => isCoord() ? [0, 1, 2, 3, 8, 4, 7, 6] : roleKind() === 'cap' ? [0, 2, 7, 4] : [0, 6]
+const mine = x => isCoord() || (roleKind() === 'prof' ? activities[x.a].servei === roleSvc() : x.r.some(r => myGroups().includes(resources[r].group_id)))
+function setRole(r) {
+  role = r; save()
+  if (page !== 5 && !allowedPages().includes(page)) page = 0
+  who = res = ''; render(); notify('Ara veus Sinapsi com a ' + roleName().toLowerCase() + '.')
+}
+function denied(what) {
+  record({ actor: roleName(), action: 'Acció no permesa bloquejada · ' + what })
+  show('Sense permís', note('<b>' + esc(roleName()) + '</b> no pot ' + esc(what) + '. Només coordinació valida propostes i gestiona recursos d’altres seccions. L’intent queda a l’historial.', 'warning'))
+}
+
 function render() {
   const q = current()
-  $('head').innerHTML = '<div><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path stroke="#64e3c9" d="M29 8Q24 4 17 5Q8 7 10 14Q12 19 19 19Q27 19 28 25Q29 33 19 33Q12 33 8 29"/><path stroke="white" d="M34 4h0M4 34h0"/></svg>Sinapsi</div><nav aria-label="Seccions">' + titles.map((t, i) => btn(t + (i === 4 && log.length ? ' (' + log.length + ')' : ''), 'go(' + i + ')', icons[i], page === i ? 'active' : '', page === i ? 'aria-current="page"' : '')).join('') + btn('Visita', 'go(6)', 'list', page === 6 ? 'active' : '', page === 6 ? 'aria-current="page"' : '') + '</nav><button type="button" class="user" onclick="go(' + (page === 5 ? 0 : 5) + ')"><span class="avatar">' + icon(page === 5 ? 'cal' : 'heart') + '</span><span>' + (page === 5 ? 'Coordinació' : 'Portal participant') + '</span></button></div>'
-  root.innerHTML = [agenda, participants, incidents, protocol, historyPage, portal, visitPage][page](q)
+  $('head').innerHTML = '<div><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path stroke="#64e3c9" d="M29 8Q24 4 17 5Q8 7 10 14Q12 19 19 19Q27 19 28 25Q29 33 19 33Q12 33 8 29"/><path stroke="white" d="M34 4h0M4 34h0"/></svg>Sinapsi</div><nav aria-label="Seccions">' + allowedPages().map(i => btn(pageTitles[i] + (i === 4 && log.length ? ' (' + log.length + ')' : ''), 'go(' + i + ')', pageIcons[i], page === i ? 'active' : '', page === i ? 'aria-current="page"' : '')).join('') + '</nav>' + (page === 5 ? '' : '<label class="rolesel">' + icon('people') + select(ROLES, role, 'setRole(this.value)', 'Rol de demostració') + '</label>') + '<button type="button" class="user" onclick="go(' + (page === 5 ? 0 : 5) + ')"><span class="avatar">' + icon(page === 5 ? 'cal' : 'heart') + '</span><span>' + (page === 5 ? 'Coordinació' : 'Portal participant') + '</span></button></div>'
+  if (page !== 5 && !allowedPages().includes(page)) page = 0
+  root.innerHTML = [agenda, participants, incidents, protocol, historyPage, portal, visitPage, calendars, studies][page](q)
 }
 function intro(t, b = '', sub = PROTOCOL.id.replace(/-/g, ' ') + ' &nbsp;/&nbsp; v' + PROTOCOL.version) {
   return '<div class="intro row"><div><div class="eyebrow">' + sub + '</div><h1>' + t + '</h1></div><div class="flex">' + b + '</div></div>'
@@ -82,6 +106,7 @@ function occupancy(q, group, from, to) {
 
 // ---------- Agenda i panell d'atenció ----------
 function attention(q) {
+  if (!isCoord()) return roleAttention(q)
   const items = [], err = audit(q)
   if (preview) items.push(['bolt', '<b>Proposta en revisió:</b> ' + esc(preview.label), btn('Revisar i validar', 'review()', 'check', 'primary') + btn('Descartar', 'discard()'), 'warning'])
   else if (!approved) items.push(['alert', '<b>Cap agenda validada.</b> La proposta de ' + q.xs.length + ' activitats està pendent de revisió humana.', btn('Revisar proposta', 'review()', 'check', 'primary'), 'warning'])
@@ -89,24 +114,35 @@ function attention(q) {
   if (pend.length) items.push(['swap', '<b>' + pend.length + ' sol·licitud' + (pend.length > 1 ? 's' : '') + ' de canvi</b> del portal pendent' + (pend.length > 1 ? 's' : ''), btn('Atendre', 'inbox()', 'right'), 'warning'])
   if (q.issues.length) items.push(['alert', '<b>' + q.issues.length + ' participant' + (q.issues.length > 1 ? 's' : '') + ' sense itinerari complet</b> · ' + q.issues.map(i => i.p).join(', '), btn('Veure causa', 'impact()', 'right'), 'alert'])
   if (err.length) items.push(['alert', '<b>' + err.length + ' errors de validació</b> · ' + esc(err.slice(0, 3).join(' · ')), '', 'alert'])
+  for (const a of calendarAlerts()) items.push(['clock', '<b>Calendari sense actualitzar:</b> ' + esc(a.text), btn(reminders[a.g] ? 'Escalar' : 'Enviar recordatori', 'remind(\'' + a.g + '\')', 'bolt') + btn('Veure', 'go(7)', 'right'), 'warning'])
   const pet = occupancy(q, 'PET', 0, 58)
   if (pet >= 75) items.push(['clock', '<b>Alerta preventiva:</b> PET ocupat al ' + pet + '% de la capacitat lliure de febrer–març. Qualsevol avaria afectarà seleccions.', btn('Simular avaria', 'go(2)', 'bolt'), 'warning'])
   if (!items.length) items.push(['circle', '<b>Tot en ordre.</b> Agenda validada sense conflictes ni sol·licituds pendents.', btn('Simular incidència', 'go(2)', 'bolt'), ''])
   return '<section class="card attention" aria-label="Què requereix atenció"><div class="calhead"><h2>Què requereix atenció</h2></div>' + items.map(([i, t, b, c]) => '<div class="att ' + c + '">' + icon(i) + '<div class="atttext">' + t + '</div><div class="flex">' + b + '</div></div>').join('') + '</section>'
 }
+
+function roleAttention(q) {
+  const items = []
+  if (preview?.by === role) items.push(['clock', '<b>Proposta enviada a coordinació:</b> ' + esc(preview.label) + '. Fins que no es validi, l’agenda vigent no canvia.', '', 'warning'])
+  else if (preview) items.push(['clock', '<b>Coordinació està revisant un canvi.</b> Les teves cites vigents no canvien fins que es validi.', '', ''])
+  for (const a of calendarAlerts().filter(a => myGroups().includes(a.g))) items.push(['alert', '<b>Cal publicar la disponibilitat:</b> ' + esc(a.text), roleKind() === 'cap' ? btn('Publicar ara', 'publish(\'' + a.g + '\')', 'check', 'primary') : '', 'alert'])
+  if (!approved) items.push(['alert', '<b>Encara no hi ha cap agenda validada.</b> Les cites que veus són una proposta.', '', 'warning'])
+  if (!items.length) items.push(['circle', '<b>Tot en ordre.</b> ' + (roleKind() === 'prof' ? 'Aquí tens l’activitat que et correspon.' : 'Els calendaris dels teus recursos estan publicats.'), '', ''])
+  return '<section class="card attention" aria-label="Què requereix atenció"><div class="calhead"><h2>Què requereix atenció · ' + esc(roleName()) + '</h2></div>' + items.map(([i, t, b, c]) => '<div class="att ' + c + '">' + icon(i) + '<div class="atttext">' + t + '</div><div class="flex">' + b + '</div></div>').join('') + '</section>'
+}
 function agenda(q) {
   const m = metrics(q.xs), err = audit(q), state = preview ? 'Proposta en revisió' : approved ? 'Agenda validada' : 'Proposta no validada'
-  const rows = q.xs.filter(x => (!who || x.p === who) && (!res || x.r.includes(res))), visible = rows.filter(x => x.d >= week && x.d < week + 7)
+  const rows = q.xs.filter(x => mine(x) && (!who || x.p === who) && (!res || x.r.includes(res))), visible = rows.filter(x => x.d >= week && x.d < week + 7)
   // Comparació visual: cites de l'agenda validada que la proposta mou (es mostren ratllades).
   const base = approved?.xs || initial, newSigs = new Set(q.xs.map(sig)), sigsBase = approvedSigs()
-  const ghosts = preview ? base.filter(x => !newSigs.has(sig(x)) && (!who || x.p === who) && (!res || x.r.includes(res)) && x.d >= week && x.d < week + 7) : []
-  const header = intro('Agenda de l’assaig', btn('Comparar estratègies', 'compare()', 'swap') + btn('Simular incidència', 'go(2)', 'bolt') + (approved && !preview ? btn('Exportar agenda', 'download()', 'download', 'primary') : btn(q.issues.length ? 'Veure conflicte' : 'Revisar proposta', q.issues.length ? 'impact()' : 'review()', q.issues.length ? 'alert' : 'circle', 'primary')),
+  const ghosts = preview ? base.filter(x => mine(x) && !newSigs.has(sig(x)) && (!who || x.p === who) && (!res || x.r.includes(res)) && x.d >= week && x.d < week + 7) : []
+  const header = !isCoord() ? intro(roleKind() === 'prof' ? 'Agenda de ' + roleSvc() : 'Agenda dels recursos de ' + roleSvc(), roleKind() === 'prof' ? btn('Preparar visita', 'go(6)', 'list', 'primary') + btn('Imprimir', 'window.print()', 'print') : btn('Canviar disponibilitat', 'go(2)', 'bolt', 'primary') + btn('Calendaris', 'go(7)', 'clock'), roleName() + ' &nbsp;/&nbsp; ' + PROTOCOL.id.replace(/-/g, ' ') + ' &nbsp; ' + pill(state, approved && !preview ? '' : 'amber')) : intro('Agenda de l’assaig', btn('Comparar estratègies', 'compare()', 'swap') + btn('Simular incidència', 'go(2)', 'bolt') + (approved && !preview ? btn('Exportar agenda', 'download()', 'download', 'primary') : btn(q.issues.length ? 'Veure conflicte' : 'Revisar proposta', q.issues.length ? 'impact()' : 'review()', q.issues.length ? 'alert' : 'circle', 'primary')),
     PROTOCOL.id.replace(/-/g, ' ') + ' &nbsp;/&nbsp; v' + PROTOCOL.version + ' &nbsp; ' + pill(state, approved && !preview ? '' : 'amber'))
   const pet = occupancy(q, 'PET', 0, 58)
-  const stats = tiles([['people', Object.keys(q.anchors).length + '<span class="muted"> / ' + ids.length + '</span>', 'Itineraris complets'], ['cal', q.xs.length, 'Activitats a l’agenda'], ['clock', m.days, 'Dies presencials totals'], [err.length || q.issues.length ? 'alert' : 'circle', err.length + q.issues.length, 'Conflictes pendents'], ['bolt', pet + '%', 'Ocupació PET feb–març', 3]])
+  const stats = !isCoord() ? tiles([['cal', rows.length, roleKind() === 'prof' ? 'Activitats del servei' : 'Cites als meus recursos'], ['people', new Set(rows.map(x => x.p)).size, 'Participants'], ['clock', new Set(rows.map(x => x.d)).size, 'Dies amb activitat'], ['alert', calendarAlerts().filter(a => myGroups().includes(a.g)).length, 'Calendaris per actualitzar', 3]]) : tiles([['people', Object.keys(q.anchors).length + '<span class="muted"> / ' + ids.length + '</span>', 'Itineraris complets'], ['cal', q.xs.length, 'Activitats a l’agenda'], ['clock', m.days, 'Dies presencials totals'], [err.length || q.issues.length ? 'alert' : 'circle', err.length + q.issues.length, 'Conflictes pendents'], ['bolt', pet + '%', 'Ocupació PET feb–març', 3]])
   const range = num(week) + (month(week) !== month(week + 4) ? ' ' + month(week) : '') + ' – ' + num(week + 4) + ' ' + month(week + 4) + ' 2027'
-  const controls = '<div class="calhead row"><div class="flex"><div class="arrows">' + arrow('left', 'shiftWeek(-7)', 'Setmana anterior') + arrow('right', 'shiftWeek(7)', 'Setmana següent') + '</div><h2>' + range + '</h2><span class="count">' + visible.length + ' cites</span></div><div class="flex">' + select([['', 'Tots els participants'], ...options], who, 'filterBy(this.value,res)', 'Filtre de participant') + select([['', 'Tots els recursos'], ...D.recursos.map(r => [r.resource_id, r.nom])], res, 'filterBy(who,this.value)', 'Filtre de recurs') + '<div class="tabs" role="group" aria-label="Vista">' + btn('Setmana', 'list=false;render()', 'cal', list ? '' : 'chosen', 'aria-pressed="' + !list + '"') + btn('Llista', 'list=true;render()', 'list', list ? 'chosen' : '', 'aria-pressed="' + list + '"') + '</div></div></div>'
-  const label = x => preview && !sigsBase.has(sig(x)) ? ' <span class="tag">Nova</span>' : ''
+  const controls = '<div class="calhead row"><div class="flex"><div class="arrows">' + arrow('left', 'shiftWeek(-7)', 'Setmana anterior') + arrow('right', 'shiftWeek(7)', 'Setmana següent') + '</div><h2>' + range + '</h2><span class="count">' + visible.length + ' cites</span></div><div class="flex">' + select([['', 'Tots els participants'], ...options], who, 'filterBy(this.value,res)', 'Filtre de participant') + select([['', isCoord() ? 'Tots els recursos' : 'Tots els meus recursos'], ...D.recursos.filter(r => isCoord() || myResources().includes(r.resource_id)).map(r => [r.resource_id, r.nom])], res, 'filterBy(who,this.value)', 'Filtre de recurs') + '<div class="tabs" role="group" aria-label="Vista">' + btn('Setmana', 'list=false;render()', 'cal', list ? '' : 'chosen', 'aria-pressed="' + !list + '"') + btn('Llista', 'list=true;render()', 'list', list ? 'chosen' : '', 'aria-pressed="' + list + '"') + '</div></div></div>'
+  const label = x => (preview && !sigsBase.has(sig(x)) ? ' <span class="tag">Nova</span>' : '') + (provisional(x) ? ' <span class="tag prov">Provisional</span>' : '')
   const cal = '<div class="week">' + weekdays.slice(0, 5).map((w, i) => {
     const dayrows = visible.filter(x => x.d === week + i), g = ghosts.filter(x => x.d === week + i)
     return '<div class="day"><div class="daytitle row"><span><b>' + two(num(week + i)) + '</b> ' + w + '</span><span class="count">' + dayrows.length + '</span></div>' +
@@ -125,7 +161,108 @@ function detail(i) {
     box(activities[x.a].nom + '<p>' + x.r.map(r => resources[r].nom + ' (' + r + ')').join(' + ') + '</p><small>Edifici ' + building(x) + ' · Recursos reservats fins a les ' + hm(x.e + PROTOCOL.marginMin) + ' (marge de ' + PROTOCOL.marginMin + ' min)</small>') +
     (base != null ? '<p>Finestra de la visita: ' + date(base + +v.dia_min) + ' – ' + date(base + +v.dia_max) + ' · D0 ' + date(base) + '</p>' : '') +
     note(activities[x.a].nota + (x.a === 4 && people[x.p].acompanyant_nps === 'YES' ? ' · Cal acompanyant' : '') + (reportDelay(context(optsOf(q)), x.p, x.v, x.a) ? ' · Informe endarrerit ' + reportDelay(context(optsOf(q)), x.p, x.v, x.a) + ' dies' : '')) +
-    btn('Veure itinerari', 'itinerary(ids[' + ids.indexOf(x.p) + '])', 'people', 'plain') + (approved && !preview && statusOf(x) === 'Confirmada' ? btn('Reprogramar aquesta cita', 'moveRequest(\'' + key(x) + '\',true)', 'swap', 'primary') : ''))
+    (provisional(x) ? note('<b>Provisional:</b> el calendari d’algun dels recursos encara no està publicat per a aquesta data (E08).', 'warning') : '') + btn('Veure itinerari', 'itinerary(ids[' + ids.indexOf(x.p) + '])', 'people', 'plain') + (isCoord() && approved && !preview && statusOf(x) === 'Confirmada' ? btn('Reprogramar aquesta cita', 'moveRequest(\'' + key(x) + '\',true)', 'swap', 'primary') : ''))
+}
+
+// ---------- Calendaris publicats (E08) ----------
+// Cada secció publica la disponibilitat dels seus recursos. Per defecte, fins a l'última franja dels CSV.
+// Sinapsi exigeix que estigui publicada fins al final del mes següent a «avui» (l'hora de la versió vigent).
+const dataLast = {}
+for (const x of D.calendaris_2027) if (x.status !== 'BUSY') { const d = day(x.data); if (!(d <= dataLast[x.group_id])) dataLast[x.group_id] = d }
+const sectionOf = g => Object.keys(SECTIONS).find(k => SECTIONS[k].includes(g))
+const publishedUntil = g => published[g] ?? dataLast[g]
+const today = () => Math.max(0, Math.floor((approved ? nowOf(approved) : 0) / 1440))
+function horizon() { const t = new Date(Date.UTC(2027, 1, 1 + today())); return day(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 2, 0)).toISOString()) }
+const provisional = x => x.r.some(r => x.d > publishedUntil(resources[r].group_id))
+function calendarAlerts() {
+  const h = horizon()
+  return groupList.filter(g => publishedUntil(g) < h).map(g => {
+    const n = live().filter(x => x.r.some(r => resources[r].group_id === g) && x.d > publishedUntil(g)).length
+    return { g, n, text: sectionOf(g) + ' (' + g + ') ha publicat la disponibilitat fins al ' + date(publishedUntil(g)).replace('.', '') + ', però cal fins al ' + date(h).replace('.', '') + '. ' + n + ' cites posteriors queden provisionals.' + (reminders[g] ? ' Recordatori enviat ' + reminders[g].time + (reminders[g].escalated ? ' · escalat.' : '.') : '') }
+  })
+}
+function remind(g) {
+  if (!isCoord()) return denied('enviar recordatoris')
+  if (!reminders[g]) { reminders[g] = { time: new Date().toLocaleString('ca-ES') }; record({ actor: 'Coordinació', action: 'Recordatori simulat al responsable de ' + sectionOf(g) + ': publicar la disponibilitat de ' + g }) }
+  else { reminders[g].escalated = true; record({ actor: 'Coordinació', action: 'Escalat (simulat): ' + g + ' continua sense publicar la disponibilitat' }) }
+  save(); render(); notify(reminders[g].escalated ? 'Escalat registrat (simulació)' : 'Recordatori registrat (no s’envia cap missatge real)')
+}
+function publish(g) {
+  if (!(isCoord() || (roleKind() === 'cap' && myGroups().includes(g)))) return denied('publicar el calendari de ' + g)
+  delete published[g]; delete reminders[g]
+  record({ actor: roleName(), action: 'Disponibilitat publicada · ' + g + ' fins al ' + date(dataLast[g]) })
+  save(); render(); notify('Calendari de ' + g + ' publicat')
+}
+function simulateE08() {
+  if (!isCoord()) return denied('simular escenaris')
+  published.NPS = day('2027-02-28'); delete reminders.NPS
+  record({ actor: 'Coordinació', action: 'Simulació E08 · Neuropsicologia (NPS) no ha publicat la disponibilitat de març' })
+  save(); render(); notify('E08: el calendari de NPS només arriba al 28 de febrer')
+}
+function calendars() {
+  const h = horizon()
+  return intro('Calendaris i disponibilitat', isCoord() ? btn('Simular E08 · calendari no actualitzat', 'simulateE08()', 'bolt') : '', roleName() + ' &nbsp;/&nbsp; avui ' + date(today())) +
+    note('Cada responsable de secció publica la disponibilitat dels seus recursos; coordinació la consulta tota. Sinapsi demana que estigui publicada fins al <b>' + date(h) + '</b> (final del mes següent). Les cites posteriors a l’última data publicada es marquen com a provisionals.') +
+    '<section class="card">' + table(['Secció', 'Grup', 'Recursos', 'Publicat fins a', 'Estat', ''], groupList.filter(g => isCoord() || myGroups().includes(g)).sort((a, b) => services.indexOf(sectionOf(a)) - services.indexOf(sectionOf(b))).map(g => {
+      const ok = publishedUntil(g) >= h, mineG = isCoord() || myGroups().includes(g)
+      return [sectionOf(g), '<b>' + g + '</b>', D.recursos.filter(r => r.group_id === g).map(r => r.resource_id).join(', '), date(publishedUntil(g)), ok ? pill('Al dia', '', 'circle') : pill(reminders[g]?.escalated ? 'Escalat' : reminders[g] ? 'Recordatori enviat' : 'Pendent', 'bad', 'alert'),
+        ok ? '' : (roleKind() === 'cap' && mineG ? btn('Publicar disponibilitat', 'publish(\'' + g + '\')', 'check', 'primary') : isCoord() ? btn(reminders[g] ? 'Escalar' : 'Enviar recordatori', 'remind(\'' + g + '\')', 'bolt') : '')]
+    })) + '</section>'
+}
+
+// ---------- Diversos estudis que comparteixen recursos (E11) ----------
+// Cada estudi és configuració: CSV propis (visites, SoA, participants, disponibilitat) + protocol.json amb ID i versió.
+// Recursos, calendaris i tancaments són de l'hospital i es comparteixen. El motor i el validador són exactament
+// els mateixos fitxers (ENGINE_SRC), instanciats amb les dades i el protocol de l'altre estudi.
+const engineFor = new Function('D', 'PROTOCOL', ENGINE_SRC + '\nreturn { plan, audit, metrics, ids, people, visits, needed }')
+const studyCache = {}
+// Calendari compartit: les franges FREE menys l'ocupació dels altres estudis, amb el marge de neteja.
+function sharedCalendar(occupied) {
+  const busy = {}
+  for (const x of occupied) for (const r of x.r) (busy[r + '@' + x.d] ??= []).push([x.s, x.e + PROTOCOL.marginMin])
+  const out = []
+  for (const row of D.calendaris_2027) {
+    const b = row.status === 'FREE' && busy[row.resource_id + '@' + day(row.data)]
+    if (!b) { out.push(row); continue }
+    let slots = [[min(row.inici), min(row.fi)]]
+    for (const [s, e] of b) slots = subtract(slots, s, e)
+    for (const [s, e] of slots) out.push({ ...row, inici: hm(s), fi: hm(e) })
+  }
+  return out
+}
+// Col·lisions de recurs entre dues agendes (mateix recurs, mateix dia, intervals amb marge que se solapen).
+function crossConflicts(a, b) {
+  const M = PROTOCOL.marginMin, byKey = {}, out = []
+  for (const x of a) for (const r of x.r) (byKey[r + '@' + x.d] ??= []).push(x)
+  for (const y of b) for (const r of y.r) for (const x of byKey[r + '@' + y.d] || []) if (x.s < y.e + M && y.s < x.e + M) out.push({ r, x, y })
+  return out
+}
+function planStudy(id, shared = true) {
+  const base = approved?.xs || get().xs, k = id + '|' + (shared ? 'v' + version + '|' + base.length : 'sol')
+  if (studyCache[k]) return studyCache[k]
+  const S = STUDIES[id], D2 = { ...D, ...S.D, calendaris_2027: shared ? sharedCalendar(base) : D.calendaris_2027, cites_inicials: [], incidencies: [], registre_clinic_demo: [] }
+  const E = engineFor(D2, { ...S.PROTOCOL, conditional: () => false }), q = E.plan('BASE', 'compact')
+  return studyCache[k] = { E, q, errors: E.audit(q), conflicts: crossConflicts(base, q.xs), m: E.metrics(q.xs) }
+}
+let studyId = Object.keys(STUDIES)[0] || ''
+function studies() {
+  const S = STUDIES[studyId]
+  const own = ['NEURO-RUTA-02', 'v' + PROTOCOL.version, ids.length, visits.join(' · '), 'data/*.csv + protocol.js', approved ? pill('Agenda validada v' + version, '', 'circle') : pill('Proposta', 'amber')]
+  const rows = [own, ...Object.entries(STUDIES).map(([k, x]) => [k, 'v' + x.PROTOCOL.version, x.D.participants.length, x.D.visites.map(v => v.visit_id).join(' · '), 'estudis/' + k + '/ (CSV + protocol.json)', pill('Proposta de planificació', 'amber')])]
+  let out = intro('Estudis i recursos compartits', '', 'E11 · Un nou estudi és configuració, no codi') +
+    note('Cada estudi té el seu protocol amb identificador i versió, i els seus participants i visites. Recursos, calendaris i tancaments són compartits. El motor i el validador són els mateixos per a tots els estudis.') +
+    '<section class="card">' + table(['Estudi', 'Versió', 'Participants', 'Visites', 'Configuració', 'Estat'], rows) + '</section>'
+  if (!S) return out
+  const r = planStudy(studyId), solo = planStudy(studyId, false)
+  const ok = !r.errors.length && !r.q.issues.length && !r.conflicts.length
+  out += '<section class="card pad" style="margin-top:18px"><h2>' + studyId + ' v' + S.PROTOCOL.version + ' · ' + esc(S.PROTOCOL.nom || '') + '</h2>' +
+    '<p class="muted">Planificat sobre la capacitat que deixa l’agenda ' + (approved ? 'validada v' + version : 'proposada') + ' de NEURO-RUTA 02.</p>' +
+    tiles([['people', Object.keys(r.q.anchors).length + '<span class="muted"> / ' + r.E.ids.length + '</span>', 'Itineraris complets'], ['cal', r.q.xs.length, 'Activitats'], [r.errors.length ? 'alert' : 'circle', r.errors.length, 'Errors de validació'], [r.conflicts.length ? 'alert' : 'circle', r.conflicts.length, 'Conflictes amb NEURO-RUTA 02', 3]]) +
+    (ok ? note('<b>Cap conflicte entre estudis.</b> Totes les cites de ' + studyId + ' compleixen el seu protocol i cap recurs queda reservat dues vegades.') : note('Revisió necessària: ' + esc([...r.errors.slice(0, 4), ...r.q.issues.map(i => i.p + ' sense agenda a ' + i.v)].join(' · ')), 'alert')) +
+    note('<b>Per què cal compartir el calendari:</b> si ' + studyId + ' es planifiqués amb una eina pròpia que no veiés l’altre estudi, tindria <b>' + solo.conflicts.length + ' col·lisions de recurs</b> amb NEURO-RUTA 02' + (solo.conflicts.length ? ' (per exemple, ' + solo.conflicts.slice(0, 3).map(c => c.r + ' el ' + date(c.y.d) + ' a les ' + hm(c.y.s)).join('; ') + ')' : '') + '. Sinapsi les detecta i les evita.', solo.conflicts.length ? 'warning' : '') +
+    '<details><summary>Agenda proposada de ' + studyId + ' (' + r.q.xs.length + ' activitats)</summary>' + table(['Dia', 'Hora', 'Participant', 'Visita', 'Activitat', 'Recursos'], r.q.xs.map(x => [date(x.d), hm(x.s) + '–' + hm(x.e), x.p, x.v, short[x.a], x.r.join(' + ')])) + '</details>' +
+    '<p class="muted" style="margin-top:12px">Limitació: és una proposta de planificació. Per validar-la caldria que les incidències de NEURO-RUTA 02 també respectessin les reserves de ' + studyId + ' (calendari de reserves compartit), que és el pas següent.</p></section>'
+  return out
 }
 function participants(q) {
   return intro('Participants') + '<section class="card"><div class="calhead"><h2>Seguiment individual</h2><small>Obre l’itinerari per consultar totes les visites.</small></div>' + table(['Participant', 'D0', 'PET tau', 'Acompanyant NPS', 'Límit diari', 'Activitats', 'Dies', 'Estat', ''], ids.map((p, i) => {
@@ -141,20 +278,22 @@ function itinerary(p) {
 // ---------- Incidències ----------
 const groupList = [...new Set(D.recursos.map(r => r.group_id))]
 function incidents() {
-  const live = approved && !preview
+  const live = approved && !preview, cap = !isCoord(), mineR = myResources()
   const form = '<section class="card pad" aria-labelledby="livetitle"><h2 id="livetitle">Incidència en directe sobre l’agenda validada</h2><p class="muted">Tria què falla, quan i des de quan ho sabem. Sinapsi calcula quines cites es veuen afectades (amb el marge de ' + PROTOCOL.marginMin + ' min), conserva les realitzades i proposa alternatives que moguin el mínim. Res no canvia fins que algú ho valida.</p>' +
     (live ? '' : note(approved ? 'Hi ha una proposta oberta. Valida-la o descarta-la abans de simular una altra incidència.' : 'Primer cal validar una agenda. ' + btn('Revisar la proposta base', 'review()', 'check', 'plain'), 'warning')) +
-    '<div class="formgrid"><label>Tipus' + select([['block', 'Recurs o professional no disponible'], ['absence', 'Participant no pot venir']], 'block', 'incKind(this.value)', 'Tipus d’incidència', 'inckind') + '</label>' +
-    '<label id="lbltarget">Recurs o grup' + select([...D.recursos.map(r => [r.resource_id, r.nom + ' (' + r.resource_id + ')']), ...groupList.map(g => [g, 'Tot el grup ' + g])], 'RM01', '', 'Recurs', 'inctarget') + '</label>' +
+    (cap ? note('Com a <b>' + esc(roleName().toLowerCase()) + '</b> pots canviar la disponibilitat dels recursos de la teva secció (' + myGroups().join(', ') + '). Sinapsi calcula l’impacte i la proposta que triïs s’envia a coordinació, que és qui la valida (E07).') : '') + '<div class="formgrid"><label' + (cap ? ' hidden' : '') + '>Tipus' + select([['block', 'Recurs o professional no disponible'], ['absence', 'Participant no pot venir']], 'block', 'incKind(this.value)', 'Tipus d’incidència', 'inckind') + '</label>' +
+    '<label id="lbltarget">Recurs o grup' + select([...D.recursos.filter(r => mineR.includes(r.resource_id)).map(r => [r.resource_id, r.nom + ' (' + r.resource_id + ')']), ...myGroups().map(g => [g, 'Tot el grup ' + g])], cap ? mineR[0] : 'RM01', '', 'Recurs', 'inctarget') + '</label>' +
     '<label id="lblperson" hidden>Participant' + select(options, 'P001', '', 'Participant', 'incperson') + '</label>' +
     '<label>Dia<input id="incday" type="date" min="2027-02-01" max="2027-12-31" value="2027-02-02"></label>' +
     '<label>Des de<input id="incs" type="time" step="300" value="09:00"></label><label>Fins a<input id="ince" type="time" step="300" value="13:00"></label>' +
     '<label>Avís rebut<input id="incnotice" type="datetime-local" value="2027-02-01T12:00"></label></div>' +
-    '<div class="flex" style="margin-top:14px">' + btn('Calcular impacte i alternatives', 'runIncident()', 'bolt', 'primary', live ? '' : 'disabled') + btn('Carregar exemple E01', 'presetE01()', '', 'plain') + '</div></section>'
+    '<div class="flex" style="margin-top:14px">' + btn('Calcular impacte i alternatives', 'runIncident()', 'bolt', 'primary', live ? '' : 'disabled') + (cap ? btn('Carregar exemple E07', 'presetE07()', '', 'plain') : btn('Carregar exemple E01', 'presetE01()', '', 'plain')) + '</div></section>'
   const official = '<section class="card pad" style="margin-top:18px"><h2>Escenaris oficials E01–E06</h2><p class="muted">Reproducció independent i repetible: cada escenari parteix de la base oficial (només AP001 i AP002), tal com demana el repte. No modifica l’agenda validada fins que es revisa i valida.</p>' + D.incidencies.map((e, i) => '<button type="button" class="option" onclick="simulate(' + i + ')">' + pill(e.scenario_id, i > 3 ? 'bad' : 'amber') + '<span>' + scenarioNames[e.scenario_id] + '<small>' + esc(e.accio) + '</small></span>' + icon('right') + '</button>').join('') + '</section>'
-  return intro('Incidències i simulació', btn('Tornar a l’agenda', 'go(0)', 'left')) + form + official
+  return intro(cap ? 'Canvis de disponibilitat' : 'Incidències i simulació', btn('Tornar a l’agenda', 'go(0)', 'left')) + form + (cap ? '' : official)
 }
 function incKind(k) { $('lbltarget').hidden = k !== 'block'; $('lblperson').hidden = k === 'block' }
+// E07: el responsable de neuropsicologia retira una franja futura de NPS01.
+function presetE07() { $('inctarget').value = myResources()[0]; $('incday').value = '2027-02-17'; $('incs').value = '09:00'; $('ince').value = '14:00'; $('incnotice').value = '2027-02-10T09:00' }
 function presetE01() { $('inckind').value = 'block'; incKind('block'); $('inctarget').value = 'RM01'; $('incday').value = '2027-02-02'; $('incs').value = '09:00'; $('ince').value = '13:00'; $('incnotice').value = '2027-02-01T12:00' }
 function readIncident() {
   const kind = $('inckind').value, d = day($('incday').value), s = min($('incs').value), e = min($('ince').value), nv = $('incnotice').value
@@ -167,10 +306,13 @@ function runIncident() {
   if (!approved || preview) return notify('Cal una agenda validada i cap proposta oberta.')
   const inc = readIncident()
   if (typeof inc === 'string') return show('Revisa la incidència', note(inc, 'warning'))
+  if (roleKind() === 'prof') return denied('notificar incidències')
+  if (!isCoord() && (inc.kind !== 'block' || !(myResources().includes(inc.target) || myGroups().includes(inc.target)))) return denied('modificar ' + (inc.target || 'la disponibilitat d’un participant'))
   lastRepair = { inc, ...repair(approved, inc), baseVersion: version }
   showRepair()
 }
 function moveRequest(k, fromCoord) {
+  if (!isCoord()) return denied('reprogramar cites de participants')
   if (!approved || preview) return notify('Cal una agenda validada i cap proposta oberta.')
   const inc = { kind: 'move', key: k, notice: Math.max(nowOf(approved), 0) }
   lastRepair = { inc, ...repair(approved, inc), baseVersion: version, requestKey: fromCoord ? null : k }
@@ -218,10 +360,11 @@ function globalOption() {
     (ok ? btn('Revisar aquesta replanificació', 'chooseGlobal()', 'check', 'primary') : note('No es pot validar: queden itineraris incomplets. Cal escalar a coordinació.', 'alert')) + btn('Tornar', 'showRepair()'))
   lastRepair.global = ok ? g : null
 }
-function chooseGlobal() { const r = lastRepair; preview = { plan: r.global, kind: 'repair', label: 'Replanificació global · ' + describeIncident(r.inc), baseVersion: r.baseVersion, incident: describeIncident(r.inc) }; go(0); review() }
+function chooseGlobal() { if (!isCoord()) return denied('proposar una replanificació global'); const r = lastRepair; preview = { plan: r.global, kind: 'repair', label: 'Replanificació global · ' + describeIncident(r.inc), baseVersion: r.baseVersion, incident: describeIncident(r.inc) }; go(0); review() }
 function chooseRepair(i) {
   const r = lastRepair, o = r.options[i]
-  preview = { plan: o.plan, kind: 'repair', label: String.fromCharCode(65 + i) + ' · ' + o.label + ' · ' + describeIncident(r.inc), baseVersion: r.baseVersion, incident: describeIncident(r.inc), requestKey: r.requestKey }
+  preview = { plan: o.plan, kind: 'repair', label: String.fromCharCode(65 + i) + ' · ' + o.label + ' · ' + describeIncident(r.inc), baseVersion: r.baseVersion, incident: describeIncident(r.inc), requestKey: r.requestKey, by: role }
+  if (!isCoord()) { record({ actor: roleName(), action: 'Proposta enviada a coordinació per validar · ' + preview.label, incident: preview.incident, impact: o.impact.moved.length + ' cites mogudes · ' + o.impact.people.length + ' participants' }); modal.close(); go(0); return notify('Proposta enviada a coordinació. L’agenda vigent no canvia fins que es validi.') }
   const first = o.impact.moved[0]?.to
   who = ''; res = ''; if (first) week = first.d - first.d % 7
   go(0); review()
@@ -231,7 +374,7 @@ function simulate(i) {
   preview = { plan: get(code), kind: 'scenario', label: title(code) + ' · des de la base oficial', baseVersion: version }
   who = res = ''; week = 0; go(0); impact()
 }
-function discard() { preview = null; who = res = ''; go(0); notify('Proposta descartada. L’agenda validada i les sol·licituds no han canviat.') }
+function discard() { if (preview?.by && preview.by !== role && !isCoord()) return denied('descartar propostes d’altres'); if (preview && !isCoord()) record({ actor: roleName(), action: 'Proposta retirada abans de validar · ' + preview.label }); preview = null; who = res = ''; go(0); notify('Proposta descartada. L’agenda validada i les sol·licituds no han canviat.') }
 // Explicació d'un escenari oficial, generada a partir del pla calculat (sense textos fixos).
 function impact() {
   const q = current(), e = D.incidencies.find(x => x.scenario_id === q.code)
@@ -275,11 +418,12 @@ function differences(q, base) {
 }
 const changeRows = diff => diff.map(c => [c.key + (c.id ? ' (' + c.id + ')' : ''), c.before + (c.resBefore ? '<br><small>' + c.resBefore + '</small>' : ''), c.after + (c.resAfter ? '<br><small>' + c.resAfter + '</small>' : '')])
 function review() {
+  if (!isCoord()) return denied('validar agendes')
   const q = current(), errors = audit(q)
   if (q.issues.length || errors.length) return show('Validació bloquejada', note('<b>No es pot validar.</b> ' + (q.issues.length ? q.issues.length + ' itineraris incomplets. ' : '') + esc(errors.slice(0, 8).join(' · ')), 'alert') + btn('Veure causa', 'impact()'))
   const diff = differences(q, approved?.xs || initial), stale = preview && preview.baseVersion !== version
   const confirmedTouched = diff.filter(c => c.before !== '—' && approved).length
-  show('Revisar i validar', '<p>' + esc(preview?.label || title(q.code) + ' · ' + modes[q.mode]) + '</p>' +
+  show('Revisar i validar', '<p>' + esc(preview?.label || title(q.code) + ' · ' + modes[q.mode]) + '</p>' + (preview?.by && preview.by !== 'coord' ? note('Proposta enviada per <b>' + esc((ROLES.find(r => r[0] === preview.by) || [, preview.by])[1]) + '</b>.') : '') +
     note('<b>' + Object.keys(q.anchors).length + ' itineraris complets · 0 errors</b><br>Comprovat ara: finestres, ordre, informes, marges, trasllats, recursos, disponibilitat i reserves confirmades.') +
     (stale ? note('<b>L’agenda validada ha canviat</b> des que es va calcular aquesta proposta (v' + preview.baseVersion + ' → v' + version + '). Cal descartar-la i recalcular.', 'alert') : '') +
     box('<b>' + diff.length + ' canvis</b> respecte de ' + (approved ? 'l’agenda validada v' + version : 'les reserves inicials') + (approved ? ' · ' + confirmedTouched + ' cites confirmades es modifiquen' : ' · ' + q.xs.length + ' activitats noves') + (diff.length ? '<details ' + (diff.length <= 12 ? 'open' : '') + '><summary>Abans i després</summary>' + table(['Cita', 'Abans', 'Després'], changeRows(diff)) + '</details>' : '')) +
@@ -288,6 +432,7 @@ function review() {
     row(btn('Tornar', 'modal.close()'), btn('Validar i publicar', 'approve()', 'check', 'primary', stale ? 'disabled' : '')))
 }
 function approve() {
+  if (!isCoord()) return denied('validar agendes')
   if (!preview && approved) return notify('No hi ha cap proposta pendent de validar.')   // evita aplicar dues vegades
   const q = current(), actor = $('actor').value.trim(), reason = $('reason').value.trim()
   if (preview && preview.baseVersion !== version) return show('Cal recalcular', note('L’agenda de partida ha canviat. Descarta aquesta proposta i torna-la a calcular.', 'alert') + btn('Descartar', 'discard()', '', 'primary'))
@@ -309,7 +454,7 @@ function approve() {
   go(0); notify('Agenda v' + version + ' validada. Avisos simulats al portal (no s’envia cap missatge real).')
 }
 function resetDemo() { show('Restablir la demostració', '<p>Es tornarà a l’estat inicial: només AP001 i AP002, cap agenda validada, cap sol·licitud ni avís i historial buit. Equival a obrir la web amb <code>#reset</code>.</p>' + btn('Restablir ara', 'resetNow()', 'history', 'primary')) }
-function resetNow() { approved = null; version = 0; log = []; requests = {}; notices = []; attend = {}; preview = null; lastRepair = null; save(); who = res = ''; week = 0; go(0); notify('Demo restablerta') }
+function resetNow() { approved = null; version = 0; log = []; requests = {}; notices = []; attend = {}; preview = null; lastRepair = null; role = 'coord'; published = {}; reminders = {}; save(); who = res = ''; week = 0; go(0); notify('Demo restablerta') }
 function historyPage() {
   return intro('Historial de canvis', btn('Restablir demo', 'resetDemo()', 'history')) + '<div class="card pad"><h2>Registre local</h2><small>Qui, què, quan, per què i amb quin impacte. Les simulacions descartades no hi consten perquè no modifiquen res.</small>' +
     log.map(x => box('<small>#' + x.n + ' · ' + esc(x.time) + ' · ' + esc(x.actor) + ' · ' + esc(x.protocol) + (x.from ? ' · ' + x.from + ' → ' + x.to : '') + '</small><h3>' + esc(x.action) + '</h3>' + (x.incident ? '<p>Incidència: ' + esc(x.incident) + '</p>' : '') + (x.impact ? '<p class="muted">' + esc(x.impact) + '</p>' : '') + (x.detail?.length ? '<details><summary>' + x.detail.length + ' canvis · abans i després</summary>' + table(['Cita', 'Abans', 'Després'], x.detail.slice(0, 200).map(c => [esc(c.key) + (c.id ? ' (' + c.id + ')' : ''), esc(c.before) + (c.resBefore ? '<br><small>' + esc(c.resBefore) + '</small>' : ''), esc(c.after) + (c.resAfter ? '<br><small>' + esc(c.resAfter) + '</small>' : '')])) + (x.detail.length > 200 ? '<p>… ' + (x.detail.length - 200) + ' més (vegeu CSV)</p>' : '') + '</details>' : ''))).join('') +
@@ -414,6 +559,7 @@ function inbox() {
   }).join('') || '<p>No hi ha sol·licituds pendents.</p>')
 }
 function rejectRequest(k) {
+  if (!isCoord()) return denied('respondre sol·licituds')
   Object.assign(requests[k], { status: 'rebutjada', resolved: new Date().toLocaleString('ca-ES'), note: 'Coordinació et trucarà per buscar una solució.' })
   notices.unshift({ p: k.split('-')[0], time: new Date().toLocaleString('ca-ES'), text: 'No hem pogut canviar la cita de ' + short[+k.split('-')[2]] + '. Es manté l’hora prevista.' })
   record({ actor: 'Coordinació', action: 'Sol·licitud rebutjada · ' + k + ' · es manté la cita' }); modal.close(); render(); notify('Sol·licitud rebutjada. La cita es manté.')

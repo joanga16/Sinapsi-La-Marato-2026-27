@@ -1,0 +1,5 @@
+participant_id,study_id,d0_preferit,d0_min,d0_max,accepta_tau,elegible_tau,max_min_actius_dia,estat,acompanyant_nps,preferencia
+M001,MEMO-PREV-01,2027-03-15,2027-03-10,2027-03-24,NO,NO,240,SCREENING_PENDING,NO,Preferir concentrar visites
+M002,MEMO-PREV-01,2027-03-17,2027-03-12,2027-03-26,NO,NO,240,SCREENING_PENDING,YES,Preferir concentrar visites
+M003,MEMO-PREV-01,2027-03-22,2027-03-17,2027-03-31,NO,NO,240,SCREENING_PENDING,NO,Preferir concentrar visites
+M004,MEMO-PREV-01,2027-03-24,2027-03-19,2027-04-02,NO,NO,240,SCREENING_PENDING,NO,Preferir concentrar visites

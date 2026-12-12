@@ -23,6 +23,10 @@ Proves de reprogramació superades
 == Fluxos de la interfície
 Fluxos de la interfície correctes
 Visita i portal ampliats correctes
+E07: cites afectades per la franja de NPS01 1 opcions 1
+Permisos per rol (E07) i calendaris (E08) correctes
+E11 MEMO-PREV-01: 68 activitats, 4 itineraris, 0 errors, 0 conflictes; sense calendari compartit: 60 col·lisions
+Segon estudi (E11) correcte
 == Exportació d'agendes
 == Validador independent (Python) sobre les 14 agendes
 RESULTAT: VÀLIDA
@@ -45,3 +49,9 @@ RESULTAT: VÀLIDA
 16/16 proves negatives i de frontera correctes
 == Validador independent sobre l'agenda reparada amb franja extraordinària de PET
 RESULTAT: VÀLIDA
+== Validador independent: NEURO-RUTA 02 + MEMO-PREV 01 sobre els mateixos recursos (E11)
+546 cites de 2 agendes · 0 errors
+RESULTAT: SENSE CONFLICTES
+== Prova negativa: MEMO-PREV 01 planificat sense veure NEURO-RUTA 02 ha de donar conflictes
+546 cites de 2 agendes · 60 errors
+Conflictes detectats, com s'esperava

@@ -38,11 +38,14 @@
 
 Cada cita guardaria `study_id` i `version`. Una esmena del protocol seria una versió nova: les cites ja validades conservarien la versió amb què es van validar. L'historial ja registra la versió (`NEURO-RUTA-02 v2.1`).
 
-## Com es faria el segon estudi (E11), no implementat
+## Segon estudi (E11): implementat com a prova de concepte
 
-1. Crear `data/estudis/MEMO-DEMO/` amb els seus `visites.csv`, `activitats.csv`, `schedule_of_activities.csv` i `participants.csv`, **marcats com a dades creades per l'equip**, i el seu `protocol.json`. Hauria de compartir el grup `RM`.
-2. El calendari de recursos (`free[dia][recurs]`) ja és compartit. Si es planifica un estudi i després l'altre sobre el mateix `context`, `book()` impedeix fer dues reserves alhora.
-3. `audit()` s'hauria d'executar per estudi (amb les seves regles) i, a més, globalment per als solapaments de recursos, que ja es comproven per recurs i no per estudi.
-4. La prova d'acceptació: una RM de MEMO-DEMO i una de NEURO-RUTA no poden coincidir mai, i una avaria de RM ha de mostrar cites afectades dels dos estudis.
+**Què hi ha.** `estudis/MEMO-PREV-01/` és un estudi fictici creat per l'equip (no ve del repte): 4 participants (M001–M004), 3 visites (`SCR` cribratge, `D0V` inici del tractament, `M3` seguiment del mes 3), un SoA propi, disponibilitats pròpies i un `protocol.json` amb identificador i versió (v1.0). Els requisits són diferents: no hi ha PET, la RM del cribratge condiciona la validació (A08) i al mes 3 la visita neurològica ha d'esperar l'informe de RM del dia anterior.
 
-Cost estimat: 1–2 dies de feina. No s'ha fet perquè P0 i P1 tenien prioritat.
+**Què NO hi ha:** cap línia de codi específica d'aquest estudi. `build.py` llegeix la carpeta i genera `estudis.js`. El motor i el validador són els mateixos fitxers (`motor.js` + `validate.js`), que `build.py` copia literalment a `engine-src.js` perquè l'app els pugui instanciar amb les dades i el protocol de l'altre estudi.
+
+**Com es comparteixen els recursos.** L'estudi nou es planifica sobre el calendari de l'hospital menys les reserves de l'agenda vigent de NEURO-RUTA 02 (amb els 10 min de neteja). Recursos, calendaris i tancaments són comuns.
+
+**Resultat (`sh test.sh`).** 68 activitats, 4 de 4 itineraris complets, 0 errors amb el validador del motor i 0 conflictes amb NEURO-RUTA 02. Un validador independent en Python (`verificacio/conflictes_entre_estudis.py`) llegeix el calendari oficial i les dues agendes (546 cites) i confirma que no hi ha cap reserva fora de franja ni cap solapament de recurs. Prova negativa: si MEMO-PREV 01 es planifica sense veure l'altre estudi (com faria una eina per estudi), surten 60 col·lisions i el validador les detecta.
+
+**Limitació.** L'agenda de MEMO-PREV 01 és una proposta: no es pot validar a la interfície. Per fer-ho, les incidències de NEURO-RUTA 02 també haurien de respectar les reserves de l'altre estudi (un calendari de reserves compartit al servidor). És el pas següent.
