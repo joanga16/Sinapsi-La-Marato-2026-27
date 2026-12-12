@@ -2,7 +2,7 @@
 
 Prototip en català per coordinar i reprogramar assajos clínics a la Unitat de Memòria. Treballa amb el protocol fictici NEURO-RUTA 02 v2.1 i amb les dades sintètiques de l'organització. No hi poseu mai dades reals de pacients.
 
-La versió 2 continua la feina de la primera versió (generada amb ChatGPT), que es conserva intacta com a còpia de seguretat a `../v1-ChatGPT-original/`. Trobareu tots els canvis explicats a `docs/CANVIS-v1-v2.md`.
+El punt de partida va ser un primer prototip generat amb ChatGPT (v1), que ja no s'inclou perquè tenia errors greus. Els motius i els canvis són a `docs/CANVIS-v1-v2.md`.
 
 ## 1. Obrir la demo (sense instal·lar res)
 
@@ -75,8 +75,8 @@ py -I verificacio\proves_negatives.py data sortida
 
 1. Recarregueu amb `#reset` al final de l'adreça.
 2. Si continua fallant, obriu `Sinapsi-v2.html` en una finestra privada.
-3. Si no es pot obrir, feu servir `../v1-ChatGPT-original/Nexe.html` per a la part de planificació.
-4. Pla C: les captures de `docs/captures/` i els CSV de `sortida/`. El guió alternatiu és a `docs/PITCH-I-DEFENSA.md`.
+3. Si no es pot obrir, obriu `Sinapsi-v2.html` des del pendrive en un altre ordinador (no necessita internet).
+4. Pla C: les captures de `docs/captures/` (en l'ordre de `docs/PITCH-I-DEFENSA.md`) i els CSV de `sortida/`, que contenen les agendes i la comparació d'estratègies.
 
 ## 5. Limitacions (per explicar-les sense por)
 

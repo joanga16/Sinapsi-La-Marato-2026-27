@@ -1,6 +1,6 @@
 # Canvis respecte de la v1 (ChatGPT) i justificació
 
-La v1 es conserva sense cap canvi a `../v1-ChatGPT-original/` (`Nexe.html` funciona com a còpia de seguretat; la v1 encara porta el nom antic del projecte, Nexe). La v2 és un projecte diferent: `Sinapsi-v2/` i `Sinapsi-v2.html`.
+La v1 va ser el punt de partida: un prototip generat amb ChatGPT amb el nom antic del projecte (Nexe). No s'inclou als lliurables ni al repositori perquè tenia els errors greus que es detallen a continuació. Les xifres de comparació (per exemple, 63 cites mogudes davant de 2) es van mesurar sobre aquella versió.
 
 ## Diagnòstic de la v1 (de més a menys greu)
 
