@@ -4,7 +4,7 @@ const orig = [...ids], N = 200, out = []
 for (let k = 0; k < N; k++) {
   const perm = [...orig]; for (let i = perm.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]] }
   ids.splice(0, ids.length, ...perm)
-  const first = planOrder(scenarioOptions('BASE'), perm, 'compact')      // sense reintents (com la versió inicial, amb el límit diari corregit)
+  const first = planOrder(scenarioOptions('BASE'), perm, 'compact')      // sense reintents
   const q = plan('BASE', 'compact')                                       // amb reintents
   out.push({ firstOk: !first.issues.length && !audit(first).length, ok: !q.issues.length && !audit(q).length, days: metrics(q.xs).days, wait: metrics(q.xs).wait, att: q.attempts, order: perm.join(' ') })
 }

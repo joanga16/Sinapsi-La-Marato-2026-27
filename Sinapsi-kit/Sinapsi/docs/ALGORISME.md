@@ -117,7 +117,7 @@ Això dona 3+2+1+2+2+2+1+1−1 = **13 dies** per persona, +1 per a cadascuna de 
 1. **Dades que es consulten** (`repair.js · affectedBy`): totes les cites que reserven `RM01`, o qualsevol recurs del grup bloquejat, aquell dia. Es compara l'interval `[inici, fi + 10)` de cada reserva amb `[09:00, 13:00)`.
    * P001 · A05 · 09:00–09:50 (AP002) → la reserva amb marge és 09:00–10:00. Se solapa: **afectada**.
    * P003 · A05 · 11:30–12:20 → la reserva amb marge és 11:30–12:30. Se solapa: **afectada**.
-   * Aquest és el cas que la versió inicial no veia: amb l'agenda validada, l'avaria també afecta P003.
+   * Amb l'agenda validada, l'avaria també afecta P003, no només la reserva inicial AP002.
    * Les tres cites de P001 de dilluns abans de les 12:00 consten com a **realitzades** i no es toquen. AP002 s'anul·la i les seves franges RESERVED s'alliberen.
 2. **Calendari resultant** (`context()` amb el bloqueig i AP002 alliberada; s'hi reserven totes les altres cites):
    * Dimarts 2/2: `RM01` = [08:00–09:00], [13:00–14:00]. `RM_SALA` = [08:00–09:00], [09:00–10:00], [10:00–14:00].
@@ -136,7 +136,7 @@ Això dona 3+2+1+2+2+2+1+1−1 = **13 dies** per persona, +1 per a cadascuna de 
 | B · Reorganitzar S de P003 (al més aviat) | 4 | P001, P003 | +1 | +5 min |
 | C · Reorganitzar S de P003 (concentrar) | 10 | P001, P003 | 0 | +15 min |
 
-La A mou només les dues cites afectades i no afegeix dies, però P003 haurà d'esperar 90 minuts més dimarts. Coordinació pot preferir la B si l'espera li sembla massa llarga. **La decisió la pren una persona.** Amb la versió inicial, aplicar E01 replanificava des de zero i movia 63 cites de 9 participants.
+La A mou només les dues cites afectades i no afegeix dies, però P003 haurà d'esperar 90 minuts més dimarts. Coordinació pot preferir la B si l'espera li sembla massa llarga. **La decisió la pren una persona.** Replanificar-ho tot des de zero mouria 63 cites de 9 participants.
 
 ## 5. Ordre de processament
 
