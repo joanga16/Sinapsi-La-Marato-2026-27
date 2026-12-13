@@ -1,8 +1,8 @@
-# Canvis respecte de la v1 (ChatGPT) i justificació
+# Canvis respecte de la versió inicial (ChatGPT) i justificació
 
-La v1 va ser el punt de partida: un prototip generat amb ChatGPT amb el nom antic del projecte (Nexe). No s'inclou als lliurables ni al repositori perquè tenia els errors greus que es detallen a continuació. Les xifres de comparació (per exemple, 63 cites mogudes davant de 2) es van mesurar sobre aquella versió.
+La versió inicial va ser el punt de partida: un prototip generat amb ChatGPT amb el nom antic del projecte (Nexe). No s'inclou als lliurables ni al repositori perquè tenia els errors greus que es detallen a continuació. Les xifres de comparació (per exemple, 63 cites mogudes davant de 2) es van mesurar sobre aquella versió.
 
-## Diagnòstic de la v1 (de més a menys greu)
+## Diagnòstic de la versió inicial (de més a menys greu)
 
 1. **Crític.** Una incidència es resolia replanificant des de zero: E01 movia 63 cites de 9 participants i E03, 35. Això incompleix R10/P01 («mantenir altres confirmades»). A més, no hi havia cap incidència configurable.
 2. **Alt.** El límit diari es reiniciava en començar cada visita. Si S i B coincidien el mateix dia, es generaven plans invàlids (el validador els aturava).
@@ -18,7 +18,7 @@ La v1 va ser el punt de partida: un prototip generat amb ChatGPT amb el nom anti
 | Fitxer | Canvi | Per què |
 |---|---|---|
 | `protocol.js` | **Nou** | Separa les regles de NEURO-RUTA 02 (informes, precedències, D0, descansos i plantilles) del motor. Primer pas cap a l'adaptabilitat (G). |
-| `motor.js` | Reescrit de manera llegible, amb el mateix algorisme | `scenarioOptions()` genèric (cap `if code==='E0x'`), `availOn()` amb absències puntuals, correcció del límit diari (`prevLoad`), ordre explícit i reintents. Les sortides són idèntiques a les de la v1 en els 14 casos. |
+| `motor.js` | Reescrit de manera llegible, amb el mateix algorisme | `scenarioOptions()` genèric (cap `if code==='E0x'`), `availOn()` amb absències puntuals, correcció del límit diari (`prevLoad`), ordre explícit i reintents. Les sortides són idèntiques a les de la versió inicial en els 14 casos. |
 | `validate.js` | Reescrit | Fa servir les regles de `protocol.js`, exempta les cites ja validades anteriors a l'avís, inclou missatges per regla i l'exportació CSV comuna. |
 | `repair.js` | **Nou** | Incidència configurable, cites afectades amb marge, reprogramació en 3 nivells, impacte i pros i contres, diagnòstic «demostrat» o «no trobat», i replanificació global com a últim recurs. |
 | `app.js` | Reescrit | Panell «Què requereix atenció», incidència en directe, alternatives, abans i després a l'agenda, versions, propostes obsoletes, doble aplicació impossible, portal més clar (pròxima cita, acompanyant, avisos, confirmació d'assistència, estats de la sol·licitud), rebuig de sol·licituds, historial amb impacte i restabliment total i `#reset`. |

@@ -1,4 +1,4 @@
-# Informe de proves · Sinapsi v2
+# Informe de proves · Sinapsi
 
 Entorn: Ubuntu (contenidor), Node 22.23, Python 3.13 i Google Chrome amb Playwright per a les proves de navegador. Totes les proves es reprodueixen amb `sh test.sh` (≈10 s, codi de sortida 0). La sortida completa és a `docs/sortida-test.txt`.
 
@@ -6,7 +6,7 @@ Entorn: Ubuntu (contenidor), Node 22.23, Python 3.13 i Google Chrome amb Playwri
 
 | Fitxer | Estat |
 |---|---|
-| Kit de ChatGPT (v1, punt de partida) | Llegit i auditat. Ja no s'inclou als lliurables |
+| Kit de ChatGPT (versió inicial, punt de partida) | Llegit i auditat. Ja no s'inclou als lliurables |
 | 12 CSV de dades + `LLEGEIX-ME.txt` | Contingut idèntic als oficials pujats a la carpeta del repte (comparat línia a línia; només canvien els salts de línia CRLF → LF) |
 | Protocol NEURO-RUTA 02 v2.1 (PDF de 8 pàgines) i enunciat (PDF) | Llegits |
 | Dues presentacions `.pptx` i dues imatges `.png` | Rebudes. No s'han fet servir per a la lògica |
@@ -16,7 +16,7 @@ Qualitat del calendari (comprovada en Python): 0 intervals que se solapin, 0 fra
 
 ## 2. Reproducció de les xifres de ChatGPT
 
-| Indicador | Comunicat | Observat v1 | Observat v2 | Estat |
+| Indicador | Comunicat | Observat versió inicial | Observat Sinapsi | Estat |
 |---|---|---|---|---|
 | Activitats (Base) | 478 | 478 | 478 | OK |
 | Desglossament | — | — | 47 × 10 + 2 × 4 PET tau (P001, P003, P005, P008) | OK, sense omissions |
@@ -24,9 +24,9 @@ Qualitat del calendari (comprovada en Python): 0 intervals que se solapin, 0 fra
 | Concentrar: dies / min / canvis d'edifici | 148 / 3.105 / 49 | igual | igual | OK |
 | Diferència | 13 dies, 1.710 min (28 h 30 min), −35,5 % | igual | igual | OK |
 | Mateix conjunt d'activitats en totes dues | No es comprovava | — | Sí (prova automàtica) | OK |
-| Agendes v1 i v2 (14 combinacions) | — | — | **Idèntiques cita a cita** | OK |
+| Agendes de la versió inicial i de Sinapsi (14 combinacions) | — | — | **Idèntiques cita a cita** | OK |
 
-**Matís de presentació:** «Avançar dates» acaba de mitjana 2,2 dies abans (12/8 davant del 14/8). La v1 no ho mostrava, i semblava una estratègia pitjor en tot. Ara ho mostra la comparació.
+**Matís de presentació:** «Avançar dates» acaba de mitjana 2,2 dies abans (12/8 davant del 14/8). La versió inicial no ho mostrava, i semblava una estratègia pitjor en tot. Ara ho mostra la comparació.
 
 ## 3. Escenaris oficials (les dues estratègies)
 
@@ -67,7 +67,7 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 
 | Cas | Esperat | Observat | Estat |
 |---|---|---|---|
-| RM01 bloquejada dt. 2/2 de 09:00 a 13:00 sobre l'agenda validada | Mínim de cites mogudes | 2 cites afectades (P001 i P003). L'opció A en mou **2** (la v1 en movia **63**) | OK |
+| RM01 bloquejada dt. 2/2 de 09:00 a 13:00 sobre l'agenda validada | Mínim de cites mogudes | 2 cites afectades (P001 i P003). L'opció A en mou **2** (la versió inicial en movia **63**) | OK |
 | AP001 abans de l'avís | Es conserva com a realitzada | Conservada | OK |
 | Frontera: bloqueig des de les 09:00 sobre RM a 08:00–08:50 | No afectada | No afectada | OK |
 | Frontera: bloqueig des de les 08:55 | Afectada | Afectada | OK |
@@ -100,8 +100,8 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | Sense alternativa local → formulari «Habilitar una franja extraordinària autoritzada» → recalcula i apareixen opcions locals | OK (Chrome real, 0 errors) |
 | Pàgina **Visita** (via 03/E12): agenda de la visita, continuïtat (AE oberts i tancats, medicació, NPS), plantilla per servei i esborrany que queda a l'historial | OK |
 | Portal: preguntes freqüents logístiques; els dubtes clínics es deriven a l'equip | OK |
-| `Sinapsi-v2.html` (autònom) i `index.html` (codi font) amb el mateix guió a Chrome | Mateix estat final (v2, 2 entrades a l'historial, 2 canvis, 2 avisos). **0 errors de consola** |
-| Robustesa: 200 ordres aleatoris de participants | 200/200 complets i vàlids (la v1 en tenia 81 de vàlids i 9 d'invàlids) |
+| `Sinapsi.html` (autònom) i `index.html` (codi font) amb el mateix guió a Chrome | Mateix estat final (agenda versió 2, 2 entrades a l'historial, 2 canvis, 2 avisos). **0 errors de consola** |
+| Robustesa: 200 ordres aleatoris de participants | 200/200 complets i vàlids (la versió inicial en tenia 81 de vàlids i 9 d'invàlids) |
 
 ## 6 bis. Rols, calendaris i segon estudi (segona ronda)
 
@@ -109,13 +109,13 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 |---|---|---|---|
 | E07 · El responsable de Neuropsicologia no veu ni pot triar recursos d'altres seccions | Bloquejat | RM01 no apareix; si es força, «Sense permís» i l'intent queda a l'historial | OK |
 | E07 · Retira NPS01 dc. 17/2 de 09:00 a 14:00 (avís 10/2) | Cita afectada detectada | 1 cita (P004, neuropsicologia 11:05). Alternativa: mateixa hora amb NPS02 | OK |
-| E07 · La proposta del responsable no canvia l'agenda | Pendent de coordinació | `approve()` i `review()` bloquejats per al responsable; coordinació la valida (v2) | OK |
+| E07 · La proposta del responsable no canvia l'agenda | Pendent de coordinació | `approve()` i `review()` bloquejats per al responsable; coordinació la valida (agenda versió 2) | OK |
 | Professional de Neurologia | Només activitats del seu servei, sense incidències | Totes les cites visibles són de Neurologia; Incidències no accessible | OK |
 | E08 · NPS publicat només fins al 28/2 | Alerta, recordatori, escalat | Alerta amb 28 cites provisionals; recordatori → escalat; Imatge no pot publicar NPS; el responsable de Neuropsicologia sí | OK |
 | E11 · MEMO-PREV 01 amb el mateix motor | Complet i vàlid | 68 activitats, 4/4 itineraris, 0 errors, 0 conflictes amb NEURO-RUTA 02 | OK |
 | E11 · Validador Python independent sobre les dues agendes | Sense conflictes | 546 cites, 0 errors | OK |
 | E11 · Prova negativa: planificat sense calendari compartit | Conflictes detectats | 60 errors detectats | OK |
-| Chrome real (`Sinapsi-v2.html` i `index.html`): rols, E07, E08 i E11 | 0 errors de consola | 0 errors | OK |
+| Chrome real (`Sinapsi.html` i `index.html`): rols, E07, E08 i E11 | 0 errors de consola | 0 errors | OK |
 
 ## 7. Errors trobats i corregits
 
@@ -128,10 +128,10 @@ A més, `tests.js` aplica 7 alteracions al validador JS (treure, moure, duplicar
 | 5 | Textos d'impacte escrits a mà (E05, E06, «AP001 completada» només a E01) | Mitjana | Explicacions generades a partir del pla i del diagnòstic |
 | 6 | Sol·licituds esborrades sense avisar i sense estat de rebuig | Mitjana | Estats pendent, acceptada, rebutjada i «resolta per un altre canvi» |
 | 7 | Sense control de versió en validar | Mitjana | Versions vN, bloqueig de propostes obsoletes i doble aplicació impossible |
-| 8 | (detectat a la v2 durant les proves) El diagnòstic considerava inexistent el dia 0 perquè `find` retornava 0 | Mitjana | `some` en lloc de `find` |
-| 9 | (detectat a la v2 durant les proves) El validador Python acceptava com a «realitzada» una cita nova anterior a l'avís | Mitjana | Només poden constar com a realitzades les cites que ja eren a l'agenda prèvia |
-| 10 | (detectat a la v2 durant les proves) La reprogramació podia moure una cita que ja estava en curs, i no la reservava | Alta | Les cites començades abans de l'avís queden fixes i ocupen els recursos |
-| 11 | (detectat a la v2 durant les proves) En reorganitzar una visita s'alliberaven AP001 i AP002 encara que no estiguessin afectades | Alta | Les reserves inicials no cancel·lades sempre es mantenen fixes |
+| 8 | (detectat durant les proves) El diagnòstic considerava inexistent el dia 0 perquè `find` retornava 0 | Mitjana | `some` en lloc de `find` |
+| 9 | (detectat durant les proves) El validador Python acceptava com a «realitzada» una cita nova anterior a l'avís | Mitjana | Només poden constar com a realitzades les cites que ja eren a l'agenda prèvia |
+| 10 | (detectat durant les proves) La reprogramació podia moure una cita que ja estava en curs, i no la reservava | Alta | Les cites començades abans de l'avís queden fixes i ocupen els recursos |
+| 11 | (detectat durant les proves) En reorganitzar una visita s'alliberaven AP001 i AP002 encara que no estiguessin afectades | Alta | Les reserves inicials no cancel·lades sempre es mantenen fixes |
 
 | 12 | (detectat a la revisió final) Les opcions d'incidència ignoraven les franges extraordinàries | Mitjana | `incidentOptions()` inclou `extra` i el validador Python accepta `--franja` |
 

@@ -16,7 +16,7 @@ E06  fast    2 {"days":2,"wait":0,"cross":0,"endAvg":1} pendents 10 intents 1
 Ordres aleatoris complets i vàlids: 30/30
 Proves del motor superades
 == Reprogramació local
-E01 sobre agenda validada: v1 mou 63 cites; v2 en mou 2
+E01 sobre agenda validada: la versió inicial mou 63 cites; Sinapsi en mou 2
 E03 sobre agenda validada: sense alternativa local; replanificació global vàlida movent 35 cites
 PET 3/2 amb franja extraordinària el 4/2: alternativa local que mou 5 cites (sense franja, la global en movia 35)
 Proves de reprogramació superades

@@ -4,7 +4,7 @@
 @media print{header,button,select,.tabs,dialog,footer{display:none!important}.box,.event{break-inside:avoid}body{background:white}.scroll{overflow:visible}.week{min-width:0}}
 @supports not (aspect-ratio:1){.flex>*,button svg,.tile>span,.arrows button,.logo svg,.legend>span,.user span{margin-right:8px}}
 @media(max-width:550px){nav{gap:0;justify-content:space-between;overflow:visible}nav button{font-size:clamp(10px,2.85vw,13px);padding:0 2px}.intro .flex{gap:6px}.intro button{font-size:12px;padding:8px}.calhead select{max-width:100%}.calhead .flex{max-width:100%}}
-/* ---- Sinapsi v2 ---- */
+/* ---- Sinapsi ---- */
 .skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;z-index:9;background:white;padding:10px;border-radius:8px}
 :focus-visible{outline:3px solid #f2a516;outline-offset:2px}
 .attention{margin-bottom:18px}.att{display:flex;align-items:center;gap:12px;padding:12px 22px;border-top:1px solid var(--border);flex-wrap:wrap}.att>svg{width:22px;height:22px}.atttext{flex:1;min-width:220px}.att.warning{background:#fff8ec}.att.alert{background:#fff1ef}
