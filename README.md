@@ -9,7 +9,7 @@ Tot el projecte és a [`Sinapsi-kit/`](Sinapsi-kit/):
 | Demo autònoma (s'obre amb el navegador, sense internet; `#reset` per començar de zero) | [`Sinapsi-kit/Sinapsi.html`](Sinapsi-kit/Sinapsi.html) |
 | Presentació amb guió oral (tecla `g`) | [`Sinapsi-kit/Guio-Sinapsi.html`](Sinapsi-kit/Guio-Sinapsi.html) |
 | Codi font, dades, proves i instruccions d'instal·lació | [`Sinapsi-kit/Sinapsi/`](Sinapsi-kit/Sinapsi/) i el seu [README](Sinapsi-kit/Sinapsi/README.md) |
-| Documentació: algorisme, informe de proves, pitch i defensa, adaptabilitat, canvis i captures | [`Sinapsi-kit/Sinapsi/docs/`](Sinapsi-kit/Sinapsi/docs/) |
+| Documentació: algorisme, informe de proves, pitch i defensa, adaptabilitat, decisions de disseny i captures | [`Sinapsi-kit/Sinapsi/docs/`](Sinapsi-kit/Sinapsi/docs/) |
 | Agendes generades i comparació d'estratègies (CSV) | [`Sinapsi-kit/Sinapsi/sortida/`](Sinapsi-kit/Sinapsi/sortida/) |
 
 Proves: `cd Sinapsi-kit/Sinapsi && sh test.sh` (Node 18+ i Python 3.9+). `python3 pack.py` regenera `Sinapsi-kit/Sinapsi.html`.

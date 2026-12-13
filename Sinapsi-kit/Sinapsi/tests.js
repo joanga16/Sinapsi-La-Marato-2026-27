@@ -9,7 +9,7 @@ for (const code of Object.keys(expected)) for (const mode of ['compact', 'fast']
   if (code === 'E01') assert(q.xs.some(x => x.id === 'AP001') && !q.xs.some(x => x.id === 'AP002'))
   if (code === 'E02') assert(q.xs.some(x => x.id === 'AP002') && !q.xs.some(x => x.id === 'AP001'))
 }
-// Xifres comunicades per ChatGPT, reproduïdes.
+// Xifres de referència del cas base.
 const mc = metrics(plan('BASE', 'compact').xs), mf = metrics(plan('BASE', 'fast').xs)
 assert.deepEqual([mc.days, mc.wait, mc.cross, mf.days, mf.wait, mf.cross], [148, 3105, 49, 161, 4815, 54])
 // 478 = 47 activitats per participant + 2 PET tau per a cadascun dels 4 participants amb tau activat.
@@ -27,7 +27,7 @@ const mutations = {
   'cita en tancament': x => { const y = x.xs.find(z => z.p === 'P009' && z.v === 'W12'); y.d = day('2027-06-24') }
 }
 for (const [n, f] of Object.entries(mutations)) { const z = structuredClone(q); f(z); assert(audit(z).length, n) }
-// Robustesa: 30 ordres aleatoris de participants. la versió inicial deixava algú sense agenda en més de la meitat.
+// Robustesa: 30 ordres aleatoris de participants; tots han de donar un pla complet i vàlid.
 let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648
 const orig = [...ids]; let okOrders = 0
 for (let k = 0; k < 30; k++) {

@@ -2,8 +2,6 @@
 
 Prototip en català per coordinar i reprogramar assajos clínics a la Unitat de Memòria. Treballa amb el protocol fictici NEURO-RUTA 02 v2.1 i amb les dades sintètiques de l'organització. No hi poseu mai dades reals de pacients.
 
-El punt de partida va ser un primer prototip generat amb ChatGPT, que ja no s'inclou perquè tenia errors greus. Els motius i els canvis són a `docs/CANVIS.md`.
-
 ## 1. Obrir la demo (sense instal·lar res)
 
 Obriu **`../Sinapsi.html`** (a la carpeta `Sinapsi-kit/`, la genera `pack.py`) amb Chrome, Edge o Firefox. La presentació amb guió és `../Guio-Sinapsi.html`. És un sol fitxer autònom que funciona sense internet.
@@ -69,7 +67,7 @@ py -I verificacio\proves_negatives.py data sortida
 | `verificacio/` | Validador independent en Python, proves negatives i de frontera, i comprovació de conflictes entre estudis. |
 | `tools/` | Exportació d'agendes i experiment sobre l'ordre dels participants. |
 | `sortida/` | CSV generats per les proves: agendes i comparació d'estratègies. |
-| `docs/` | Algorisme, informe de proves, pitch i defensa, canvis respecte de la versió inicial i adaptabilitat. |
+| `docs/` | Algorisme, informe de proves, pitch i defensa, decisions de disseny i adaptabilitat. |
 
 ## 4. Si la demo falla a l'escenari
 

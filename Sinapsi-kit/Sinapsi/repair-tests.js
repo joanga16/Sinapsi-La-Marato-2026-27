@@ -12,8 +12,8 @@ assert.equal(audit(best.plan).length, 0)
 const rm = best.plan.xs.find(x => key(x) === 'P001-S-5'); assert.equal(hm(rm.s) + '-' + hm(rm.e), '08:00-08:50')
 assert(best.plan.xs.some(x => x.id === 'AP001'), 'AP001 realitzada es conserva')
 assert(!best.plan.xs.some(x => x.id === 'AP002'), 'AP002 anul·lada')
-const inicial = plan('E01', 'compact'), moved1 = impactOf(base.xs, inicial.xs).moved.length
-console.log('E01 sobre agenda validada: la versió inicial mou', moved1, 'cites; Sinapsi en mou', best.impact.moved.length)
+const desDeZero = plan('E01', 'compact'), moved1 = impactOf(base.xs, desDeZero.xs).moved.length
+console.log('E01 sobre agenda validada: replanificar des de zero mou', moved1, 'cites; la reprogramació local en mou', best.impact.moved.length)
 assert(moved1 > 50)
 // Frontera: sobre el pla reparat, RM 08:00–08:50 (+10 = 09:00). Bloqueig a les 09:00 → no afectada.
 const fixedPlan = { ...best.plan }
