@@ -3,9 +3,9 @@
 **Planificador i reprogramador d'agendes d'assajos clínics per a la Unitat de Memòria.**
 Projecte per al repte *Plan Better, Research Better* de la hackató BitsxLaMarató 2026.
 
-> ⚠️ Totes les dades són **sintètiques** (protocol fictici NEURO-RUTA 02 v2.1). No hi poseu mai dades reals de pacients.
+> Totes les dades són **sintètiques** (protocol fictici NEURO-RUTA 02 v2.1). No hi poseu mai dades reals de pacients.
 
-| ▶️ Obrir la demo | 🎤 Presentació | 📄 Documentació | ✅ Proves |
+| Obrir la demo | Presentació | Documentació | Proves |
 |---|---|---|---|
 | [`Sinapsi-kit/Sinapsi.html`](Sinapsi-kit/Sinapsi.html) | [`Sinapsi-kit/Guio-Sinapsi.html`](Sinapsi-kit/Guio-Sinapsi.html) | [`docs/`](Sinapsi-kit/Sinapsi/docs/) | `sh Sinapsi-kit/Sinapsi/test.sh` |
 
@@ -13,8 +13,8 @@ Projecte per al repte *Plan Better, Research Better* de la hackató BitsxLaMarat
 
 ## Índex
 
-1. [Què és i per a què serveix](#1-què-és-i-per-a-què-serveix)
-2. [Com funciona](#2-com-funciona)
+1. [Què és i per a què serveix?](#1-què-és-i-per-a-què-serveix)
+2. [Com funciona?](#2-com-funciona)
 3. [Estructura del repositori](#3-estructura-del-repositori)
 4. [Obrir la demo (sense instal·lar res)](#4-obrir-la-demo-sense-installar-res)
 5. [Executar des del codi font](#5-executar-des-del-codi-font)
@@ -27,7 +27,7 @@ Projecte per al repte *Plan Better, Research Better* de la hackató BitsxLaMarat
 
 ---
 
-## 1. Què és i per a què serveix
+## 1. Què és i per a què serveix?
 
 Cada participant d'un assaig passa per neurologia, neuropsicologia, infermeria, RM i PET. Les cites han de respectar finestres de visita, informes previs, recursos simultanis (equip, sala i professional) i la disponibilitat de la persona. Quan una RM s'avaria o un professional falta, coordinació ho ha de refer a mà.
 
@@ -41,7 +41,7 @@ Sinapsi:
 
 Cobreix els escenaris oficials E01–E06 i els casos E07–E12 (rols, calendaris, capacitat, portal, segon estudi i visita).
 
-## 2. Com funciona
+## 2. Com funciona?
 
 ```mermaid
 flowchart LR
