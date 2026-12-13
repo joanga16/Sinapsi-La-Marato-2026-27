@@ -27,7 +27,7 @@ const mutations = {
   'cita en tancament': x => { const y = x.xs.find(z => z.p === 'P009' && z.v === 'W12'); y.d = day('2027-06-24') }
 }
 for (const [n, f] of Object.entries(mutations)) { const z = structuredClone(q); f(z); assert(audit(z).length, n) }
-// Robustesa: 30 ordres aleatoris de participants. v1 deixava algú sense agenda en més de la meitat.
+// Robustesa: 30 ordres aleatoris de participants. la versió inicial deixava algú sense agenda en més de la meitat.
 let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648
 const orig = [...ids]; let okOrders = 0
 for (let k = 0; k < 30; k++) {

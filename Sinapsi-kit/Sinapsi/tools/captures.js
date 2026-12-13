@@ -1,4 +1,4 @@
-// Regenera docs/captures/ amb Playwright: node tools/captures.js <ruta absoluta a Sinapsi-v2.html> <carpeta de sortida>
+// Regenera docs/captures/ amb Playwright: node tools/captures.js <ruta absoluta a Sinapsi.html> <carpeta de sortida>
 const {chromium}=require('playwright');
 const html='file://'+process.argv[2], out=process.argv[3];
 (async()=>{const b=await chromium.launch();

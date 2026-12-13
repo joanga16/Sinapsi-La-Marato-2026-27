@@ -2,7 +2,7 @@
 
 ## Què ve de dades i què és específic de NEURO-RUTA 02
 
-| Element | Origen a la v2 |
+| Element | Origen a Sinapsi |
 |---|---|
 | Durades, grups simultanis de recursos i servei | `activitats.csv` |
 | Finestres de visita i ancoratge a D0 | `visites.csv` |

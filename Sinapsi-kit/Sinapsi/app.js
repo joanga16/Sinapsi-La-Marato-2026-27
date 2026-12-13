@@ -1,4 +1,4 @@
-// app.js — Interfície de Sinapsi v2. Tota la lògica de planificació és a motor.js, validate.js i repair.js.
+// app.js — Interfície de Sinapsi. Tota la lògica de planificació és a motor.js, validate.js i repair.js.
 // Rols de demostració sense autenticació. Persistència local (localStorage) d'aquesta instància.
 
 // ---------- Components bàsics ----------
@@ -39,7 +39,7 @@ const PROTO_LABEL = PROTOCOL.id + ' v' + PROTOCOL.version
 // ---------- Estat ----------
 // approved: agenda validada (o null). version: comptador d'agendes validades (control de concurrència
 // local). preview: proposta en revisió {plan, kind, label, baseVersion, incident?, requestKey?}.
-const STORE = 'sinapsi-v2'
+const STORE = 'sinapsi'
 let page = 0, week = 0, list = false, who = '', res = '', person = 'P001', timer
 let approved = null, version = 0, log = [], requests = {}, notices = [], attend = {}, preview = null, cache = {}, lastRepair = null, role = 'coord', published = {}, reminders = {}
 if (typeof location !== 'undefined' && location.hash === '#reset') { try { localStorage.removeItem(STORE) } catch { } }

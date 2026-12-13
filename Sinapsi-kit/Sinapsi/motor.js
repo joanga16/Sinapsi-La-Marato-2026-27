@@ -155,7 +155,7 @@ function metrics(xs) {
 // ---------- 5. Cerca per visita ----------
 // Per a cada plantilla d'ordre i dia d'inici, col·loca cada activitat a la primera franja vàlida
 // (first-fit) i es queda la seqüència completa amb menys cost. prevLoad = minuts actius que la
-// persona ja té el dia de l'última cita de la visita anterior (correcció de v1: abans es posava a 0).
+// persona ja té el dia de l'última cita de la visita anterior (correcció respecte de la versió inicial: abans es posava a 0).
 function solveVisit(c, p, v, d0, prev, mode, prevLoad = 0) {
   const visit = visitOf[v], lo = Math.max(0, d0 + +visit.dia_min, prev?.d ?? 0), hi = d0 + +visit.dia_max
   const required = needed(p, v), fixed = c.locks.filter(x => x.p === p && x.v === v)
@@ -244,7 +244,7 @@ function planOrder(opts, order, mode) {
   return { code: opts.code, mode, opts, xs: xs.sort(chrono), anchors, issues, order }
 }
 
-// Planificació global. Novetat v2: si algú queda sense agenda, es torna a provar posant
+// Planificació global. Novetat respecte de la versió inicial: si algú queda sense agenda, es torna a provar posant
 // primer els participants que han fallat (com a molt 12 intents). Es queda el millor resultat:
 // menys participants pendents i, després, menys dies presencials. No és retrocés complet.
 function plan(code = 'BASE', mode = 'compact', opts = scenarioOptions(code)) {

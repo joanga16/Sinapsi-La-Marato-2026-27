@@ -1,6 +1,6 @@
 # Pitch, demo guiada i defensa · Sinapsi
 
-**Preparació (abans de pujar a l'escenari, 1 min):** obriu `Sinapsi-v2.html#reset` → *Revisar proposta* → Responsable: «Coordinació» → *Validar i publicar*. Deixeu-ho a la pantalla *Agenda*, setmana de l'1 al 5 de febrer. Tingueu oberta en una altra pestanya la presentació `Guio-Sinapsi-v2.html`.
+**Preparació (abans de pujar a l'escenari, 1 min):** obriu `Sinapsi.html#reset` → *Revisar proposta* → Responsable: «Coordinació» → *Validar i publicar*. Deixeu-ho a la pantalla *Agenda*, setmana de l'1 al 5 de febrer. Tingueu oberta en una altra pestanya la presentació `Guio-Sinapsi.html`.
 
 ## 1. Pitch de 3 minuts
 
@@ -12,7 +12,7 @@
 | 1:30–1:55 · **Qui decideix** | «Sinapsi no decideix. Ho fa la coordinadora: veu l'abans i el després, posa el seu nom i el motiu, i valida. Si mentrestant algú hagués canviat l'agenda, Sinapsi l'obligaria a recalcular.» | Agenda amb les cites ratllades i les noves → *Validar i publicar* |
 | 1:55–2:15 · **Què veu la família** | «I això és el que veu la Maria: un avís en llenguatge clar, la pròxima cita amb el dia de la setmana, l'hora, l'edifici i la sala, i quan ha de venir acompanyada. Mai li ensenyem una proposta pendent.» | Portal del participant → P001 |
 | 2:15–2:40 · **Saber aturar-se** | «Ara un cas sense solució: el PET està saturat durant dos mesos. Sinapsi no s'inventa cap agenda. Demostra que no hi ha cap franja de PET amiloide per a cap D0 admissible i ho escala a coordinació. Descartem la simulació i l'agenda validada queda intacta.» | E06 → modal *inviable demostrat* → *Descartar* |
-| 2:40–3:00 · **Resultats i límits** | «Tot el que heu vist ho hem verificat amb un segon validador escrit des de zero, amb setze proves que intenten trencar-lo. Sobre dades sintètiques, la v1 movia 63 cites per aquesta avaria i nosaltres en movem 2. No hem mesurat cap estalvi real. Us proposem un pilot de vuit setmanes amb coordinació per mesurar-lo.» | Diapositiva final |
+| 2:40–3:00 · **Resultats i límits** | «Tot el que heu vist ho hem verificat amb un segon validador escrit des de zero, amb setze proves que intenten trencar-lo. Sobre dades sintètiques, la versió inicial movia 63 cites per aquesta avaria i nosaltres en movem 2. No hem mesurat cap estalvi real. Us proposem un pilot de vuit setmanes amb coordinació per mesurar-lo.» | Diapositiva final |
 
 ## 2. Versió d'un minut
 
@@ -51,7 +51,7 @@
 1. **Com sabeu que el pla és vàlid?** Cada agenda passa dos validadors. Un en JS, dins l'app, es torna a executar abans de validar. L'altre és en Python, escrit des de zero, i llegeix directament els CSV oficials. Tots dos donen 0 errors en els 14 casos oficials i en l'agenda reparada, i rebutgen 16 errors introduïts a propòsit, incloses les fronteres del marge.
 2. **Per què aquest algorisme i no un solver?** Resol el cas en 60 ms dins d'un sol HTML sense internet, el podem explicar pas a pas i la validesa no depèn d'ell. Un solver com CP-SAT tindria sentit per demostrar l'òptim o gestionar molts assajos alhora. És el següent pas, en un servei a part.
 3. **És òptim?** No ho garantim. Està com a molt un 8 % per sobre d'una cota inferior demostrada (137 dies, davant dels 148 que obtenim). Amb més temps de cerca hem arribat a 145.
-4. **Com mesureu l'impacte?** Avui només comparem plans sintètics: dues estratègies (−13 dies, −1.710 min) i la v1 contra la v2 davant la mateixa avaria (63 cites mogudes contra 2). L'impacte real s'ha de mesurar en un pilot: temps fins a validar, cites confirmades modificades per incidència, dies presencials per persona i trucades evitades.
+4. **Com mesureu l'impacte?** Avui només comparem plans sintètics: dues estratègies (−13 dies, −1.710 min) i la versió inicial contra Sinapsi davant la mateixa avaria (63 cites mogudes contra 2). L'impacte real s'ha de mesurar en un pilot: temps fins a validar, cites confirmades modificades per incidència, dies presencials per persona i trucades evitades.
 5. **Què passa si falla una prova?** Si és un recurs, es configura com a incidència i Sinapsi proposa les alternatives. Si és un resultat (un informe endarrerit, com a E04), es retarda la seva disponibilitat i les dependències es recalculen.
 6. **Com afegiríeu un altre protocol?** Ja ho hem fet amb un estudi fictici, MEMO-PREV 01: una carpeta amb 4 CSV i un `protocol.json` amb ID i versió, sense cap línia de codi nova. El mateix motor el planifica sobre els recursos que deixa NEURO-RUTA 02 (68 activitats, 0 conflictes) i un validador en Python ho confirma. Encara no es pot validar l'agenda del segon estudi des de la interfície (vegeu `docs/ADAPTABILITAT.md`).
 7. **Quines dades es guarden?** Només sintètiques i només al navegador (`localStorage`): l'agenda validada, l'historial, les sol·licituds i els avisos. No hi ha servidor ni dades clíniques. En producció caldria un servidor de l'hospital, identitat, permisos i auditoria protegida.
@@ -62,7 +62,7 @@
 ## 5. Pla alternatiu si falla la demo
 
 1. Recarregueu amb `#reset` i torneu a validar la base (20 s).
-2. Si el portàtil falla, obriu `Sinapsi-v2.html` des del pendrive en un altre ordinador (no necessita internet).
+2. Si el portàtil falla, obriu `Sinapsi.html` des del pendrive en un altre ordinador (no necessita internet).
 3. Si no hi ha cap ordinador, ensenyeu les captures de `docs/captures/` en ordre: 03 → 04 → 05 → 06 → 08 → 10. El text del pitch no canvia.
 
 ## 6. Pilot proposat
